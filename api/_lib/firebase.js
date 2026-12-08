@@ -46,7 +46,9 @@ export async function requireAdmin(req) {
     const decoded = await auth().verifyIdToken(token);
     const provider = decoded.firebase?.sign_in_provider;
     const email = (decoded.email || '').toLowerCase();
-    if (!email || provider !== 'microsoft.com') return null;
+    // Microsoft (firm accounts) always; Google or email/password only once the address is verified.
+    if (!email || !['microsoft.com', 'google.com', 'password'].includes(provider)) return null;
+    if (provider !== 'microsoft.com' && decoded.email_verified !== true) return null;
     const adminDoc = await db().collection('admins').doc(email).get();
     return adminDoc.exists ? email : null;
   } catch {

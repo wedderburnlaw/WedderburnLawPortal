@@ -4,7 +4,8 @@
 // go through the website's server so Outlook and email stay in step.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {
-  getAuth, OAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut,
+  getAuth, OAuthProvider, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut,
+  signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification,
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {
   getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, serverTimestamp,
@@ -70,44 +71,93 @@ async function start() {
   if (!cfg.firebase) {
     $('signin-msg').textContent = 'The dashboard is not connected to Firebase yet (FIREBASE_WEB_CONFIG is missing in Vercel).';
     $('sign-in').disabled = true;
+    $('sign-in-google').disabled = true;
+    $('email-signin').querySelectorAll('input,button').forEach((x) => { x.disabled = true; });
     return;
   }
   const app = initializeApp(cfg.firebase);
   auth = getAuth(app);
   db = getFirestore(app);
-  const provider = new OAuthProvider('microsoft.com');
-  provider.setCustomParameters({ prompt: 'select_account', ...(cfg.msTenantId ? { tenant: cfg.msTenantId } : {}) });
+  const microsoft = new OAuthProvider('microsoft.com');
+  microsoft.setCustomParameters({ prompt: 'select_account', ...(cfg.msTenantId ? { tenant: cfg.msTenantId } : {}) });
+  const google = new GoogleAuthProvider();
+  google.setCustomParameters({ prompt: 'select_account' });
+  const msg = $('signin-msg');
 
-  $('sign-in').addEventListener('click', async () => {
-    $('signin-msg').textContent = '';
+  const popup = async (provider) => {
+    msg.textContent = '';
     try { await signInWithPopup(auth, provider); } catch (err) {
       if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request') return signInWithRedirect(auth, provider);
-      if (err.code !== 'auth/popup-closed-by-user') $('signin-msg').textContent = `Sign-in failed: ${err.message}`;
+      if (err.code === 'auth/account-exists-with-different-credential') { msg.textContent = 'That email already signs in another way (for example Microsoft). Use that button instead.'; return; }
+      if (err.code === 'auth/operation-not-allowed') { msg.textContent = 'This sign-in method is not switched on in Firebase yet (Authentication → Sign-in method).'; return; }
+      if (err.code !== 'auth/popup-closed-by-user') msg.textContent = `Sign-in failed: ${err.message}`;
+    }
+  };
+  $('sign-in').addEventListener('click', () => popup(microsoft));
+  $('sign-in-google').addEventListener('click', () => popup(google));
+
+  $('email-signin').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.textContent = '';
+    const f = e.target;
+    try {
+      await signInWithEmailAndPassword(auth, f.elements.email.value.trim(), f.elements.password.value);
+    } catch (err) {
+      const known = { 'auth/invalid-credential': 'Wrong email or password.', 'auth/wrong-password': 'Wrong email or password.', 'auth/user-not-found': 'Wrong email or password.', 'auth/too-many-requests': 'Too many tries. Wait a few minutes, or use "Forgot or set your password".', 'auth/operation-not-allowed': 'Email sign-in is not switched on in Firebase yet (Authentication → Sign-in method).' };
+      msg.textContent = known[err.code] || `Sign-in failed: ${err.message}`;
     }
   });
-  getRedirectResult(auth).catch((err) => { $('signin-msg').textContent = `Sign-in failed: ${err.message}`; });
+  $('forgot').addEventListener('click', async () => {
+    const email = $('email-signin').elements.email.value.trim();
+    if (!email) { msg.textContent = 'Type your email address first, then click this again.'; return; }
+    try { await sendPasswordResetEmail(auth, email); } catch { /* same message either way */ }
+    msg.className = 'ad-msg ok';
+    msg.textContent = `If ${email} has a dashboard account, a link to set a new password is on its way. Check spam too.`;
+    setTimeout(() => { msg.className = 'ad-msg'; }, 15000);
+  });
+  $('verify-resend').addEventListener('click', async () => {
+    try { await sendEmailVerification(auth.currentUser); $('verify-msg').textContent = 'Sent again. Check your inbox (and spam).'; } catch (err) { $('verify-msg').textContent = err.message; }
+  });
+  $('verify-done').addEventListener('click', async () => {
+    await auth.currentUser.reload();
+    await auth.currentUser.getIdToken(true);
+    onUser(auth.currentUser);
+  });
+  getRedirectResult(auth).catch((err) => { msg.textContent = `Sign-in failed: ${err.message}`; });
   $('sign-out').addEventListener('click', () => signOut(auth));
 
-  onAuthStateChanged(auth, async (user) => {
-    me = null;
-    $('tabs').hidden = true;
-    $('user-box').hidden = true;
-    if (!user) return show('signin');
-    const email = (user.email || '').toLowerCase();
-    let allowed = false;
-    try { allowed = (await getDoc(doc(db, 'admins', email))).exists(); } catch { allowed = false; }
-    if (!allowed) {
-      await signOut(auth);
-      $('signin-msg').textContent = `${email || 'This account'} is not on the dashboard's admin list. Add it in Firebase (admins collection) first.`;
-      return show('signin');
-    }
-    me = email;
-    $('user-email').textContent = email;
-    $('tabs').hidden = false;
-    $('user-box').hidden = false;
-    await loadCommon();
-    loadBookings();
-  });
+  onAuthStateChanged(auth, onUser);
+}
+
+async function onUser(user) {
+  me = null;
+  $('tabs').hidden = true;
+  $('user-box').hidden = true;
+  $('verify-box').hidden = true;
+  if (!user) return show('signin');
+  const email = (user.email || '').toLowerCase();
+  const viaMicrosoft = user.providerData.some((p) => p.providerId === 'microsoft.com');
+  // Google and email/password sign-ins must prove they own the address.
+  if (!viaMicrosoft && !user.emailVerified) {
+    show('signin');
+    try { await sendEmailVerification(user); } catch { /* may be rate-limited; resend button is there */ }
+    $('verify-box').hidden = false;
+    $('verify-msg').textContent = `We sent a link to ${email}. Click it to confirm this is your address, then click "I've clicked the link".`;
+    return;
+  }
+  let allowed = false;
+  try { allowed = (await getDoc(doc(db, 'admins', email))).exists(); } catch { allowed = false; }
+  if (!allowed) {
+    await signOut(auth);
+    $('signin-msg').textContent = `${email || 'This account'} is not on the dashboard's admin list. Add it in Firebase (admins collection) first.`;
+    return show('signin');
+  }
+  me = email;
+  $('user-email').textContent = email;
+  $('tabs').hidden = false;
+  $('user-box').hidden = false;
+  await loadCommon();
+  loadBookings();
 }
 
 async function loadCommon() {

@@ -133,6 +133,15 @@ Go to **https://console.firebase.google.com** and click your project.
 5. Back in **Entra** → App registrations → **Wedderburn Portal** → left menu **Authentication** → **+ Add a platform** → **Web** →
    paste that callback URL into **Redirect URIs** → **Configure**.
 
+**C6b. (Optional) Also allow Google and email/password sign-in**
+1. Firebase → **Build** → **Authentication** → **Sign-in method** → **Add new provider** → **Google** → **Enable** →
+   *Support email*: pick your address → **Save**.
+2. **Add new provider** → **Email/Password** → switch on **Email/Password** (leave "Email link" off) → **Save**.
+3. To give someone an email/password login: **Authentication** → **Users** → **Add user** → their email and a temporary password.
+   They can then use **Forgot or set your password** on the dashboard to choose their own.
+4. Whatever the sign-in method, the person's email must also be in the `admins` collection (C3), or they can't get in.
+   Google and email/password sign-ins must confirm their address the first time (the dashboard emails them a link).
+
 **C7. Allow your website addresses**
 1. Firebase → **Authentication** → **Settings** tab → **Authorized domains** → **Add domain**.
 2. Add `wedderburnlaw.com`, then `www.wedderburnlaw.com`. After Part D you'll also add your Vercel address (D5).
@@ -190,7 +199,7 @@ to `https://` + that address (D4) so email links point to the working site.
 
 ## Part E — First test (on the vercel.app address)
 
-1. Open `https://YOUR-VERCEL-ADDRESS/admin/` → **Sign in with Microsoft** → kimberly@.
+1. Open `https://YOUR-VERCEL-ADDRESS/admin/` → **Sign in with Microsoft** → kimberly@ (or Google / email if you set those up in C6b).
 2. **Meeting types** → **Add my Calendly meeting types**. Open each → set the real hours, Zoom link, and New York address → **Save meeting type**.
    *Secret link* types don't show on the public page; share their link (**Copy link**), as with Calendly.
 3. **Availability & settings** → **Send test email** → check your inbox (it should come from info@).

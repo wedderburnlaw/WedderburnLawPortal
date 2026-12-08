@@ -29,9 +29,26 @@
   <main class="ad-main">
     <section id="view-signin" class="ad-signin">
       <h1>Firm dashboard</h1>
-      <p>Sign in with your Wedderburn Law Microsoft account to manage appointments, meeting types and messages.</p>
-      <button type="button" class="btn-primary" id="sign-in">Sign in with Microsoft</button>
+      <p>Sign in to manage appointments, meeting types and messages.</p>
+      <div class="ad-signin-btns">
+        <button type="button" class="btn-primary" id="sign-in">Sign in with Microsoft</button>
+        <button type="button" class="btn-primary ad-alt" id="sign-in-google">Sign in with Google</button>
+      </div>
+      <p class="ad-or">or with email and password</p>
+      <form id="email-signin" class="ad-email-form" novalidate>
+        <label>Email<input type="email" name="email" autocomplete="username" required /></label>
+        <label>Password<input type="password" name="password" autocomplete="current-password" required /></label>
+        <button type="submit" class="btn-primary ad-alt">Sign in</button>
+        <button type="button" class="ad-link" id="forgot">Forgot or set your password</button>
+      </form>
       <p class="ad-msg" id="signin-msg" role="alert"></p>
+      <div id="verify-box" hidden>
+        <p class="ad-msg ok" id="verify-msg"></p>
+        <div class="ad-actions" style="justify-content:center">
+          <button type="button" class="btn-primary ad-alt" id="verify-done">I've clicked the link</button>
+          <button type="button" class="ad-link" id="verify-resend">Send the email again</button>
+        </div>
+      </div>
     </section>
 
     <!-- Appointments -->

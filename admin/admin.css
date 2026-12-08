@@ -190,3 +190,15 @@ body { background: var(--cream); font-size: 17px; }
   .ad-tabs { order: 3; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .ad-tabs button { flex: none; white-space: nowrap; }
 }
+
+/* Sign-in options */
+.ad-signin-btns { display: flex; flex-direction: column; gap: 12px; }
+.ad-signin .ad-alt { background: var(--white); color: var(--purple); border: 1.5px solid var(--purple); }
+.ad-signin .ad-alt:hover { background: var(--purple-pale); }
+.ad-or { font-size: 15px !important; color: var(--text-muted) !important; margin: 24px 0 12px !important; }
+.ad-email-form { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.ad-email-form label { display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 400; }
+.ad-email-form input { font-family: var(--font-body); font-size: 17px; border: 1px solid #c8c4be; padding: 12px 14px; min-height: 50px; }
+.ad-email-form input:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 3px var(--purple-pale); }
+.ad-signin .ad-msg { color: #9b2c2c; font-size: 16px; margin: 14px 0 0; }
+.ad-signin .ad-msg.ok { color: #2d6e3e; }

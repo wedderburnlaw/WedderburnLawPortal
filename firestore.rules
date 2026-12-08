@@ -2,25 +2,28 @@ rules_version = '2';
 
 // Wedderburn Law — who can read and change what in Firebase.
 // The website's server (Vercel) uses a service account and is not limited by these rules.
-// Browsers: the public has NO direct access. Only admins signed in with their
-// wedderburnlaw.com Microsoft account, and listed in the "admins" collection, can read or edit.
+// Browsers: the public has NO direct access. Only admins listed in the "admins" collection,
+// signed in with Microsoft, or with Google / email-and-password using a verified address, can read or edit.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function signedInWithMicrosoft() {
+    // Microsoft (firm accounts), or Google / email-and-password once the address is verified.
+    function signedInVerified() {
       return request.auth != null
-        && request.auth.token.firebase.sign_in_provider == 'microsoft.com'
-        && request.auth.token.email != null;
+        && request.auth.token.email != null
+        && (request.auth.token.firebase.sign_in_provider == 'microsoft.com'
+            || (request.auth.token.firebase.sign_in_provider in ['google.com', 'password']
+                && request.auth.token.email_verified == true));
     }
     function isAdmin() {
-      return signedInWithMicrosoft()
+      return signedInVerified()
         && exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower()));
     }
 
     // One document per admin, named by their email (e.g. kimberly@wedderburnlaw.com).
     // Added by hand in the Firebase console; nobody can add admins from a browser.
     match /admins/{email} {
-      allow get: if signedInWithMicrosoft() && request.auth.token.email.lower() == email;
+      allow get: if signedInVerified() && request.auth.token.email.lower() == email;
       allow list, write: if false;
     }
 
