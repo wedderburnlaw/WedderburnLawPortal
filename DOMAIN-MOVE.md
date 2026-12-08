@@ -6,20 +6,24 @@ website and email live) is run by **Cloudflare**, in an account set up by the pe
 **After this:** GoDaddy runs the DNS again (you can see and change it yourself), the website points to
 **Vercel**, and your **Microsoft 365 email keeps working exactly as now**.
 
-> The order matters: enter all the records at GoDaddy **first** (step 2), switch the nameservers **last** (step 3).
-> That way there is no moment where email or the website has nowhere to go.
+> GoDaddy locks its record list while Cloudflare is in charge ("managed by Cloudflare"), so the order is:
+> **switch the nameservers first (step 1), then enter the records right away (step 2).**
+> Email can pause between the two steps, so have this page open and do step 2 straight after step 1.
+> Mail sent to you during a pause is normally retried by the sender's server, not lost.
+> Best time: an evening or weekend.
 
 Time: about 20 minutes of clicking, then up to a few hours for the internet to catch up.
 
 ---
 
-## Step 1 — Open the DNS page at GoDaddy
+## Step 1 — Take the domain back from Cloudflare
 
-1. Go to **godaddy.com** → **Sign in**.
-2. Click your name (top right) → **My Products**.
-3. Next to **wedderburnlaw.com**, click **DNS** (or the three dots ⋯ → **Manage DNS**).
-4. Stay on the **DNS Records** tab. GoDaddy may show a banner saying these records aren't in use because
-   the nameservers point elsewhere — that's expected. You can still edit them, and they take effect in step 3.
+1. Go to **godaddy.com** → **Sign in** → click your name (top right) → **My Products**.
+2. Next to **wedderburnlaw.com**, click **DNS** (or the three dots ⋯ → **Manage DNS**).
+3. Open the **Nameservers** tab → **Change Nameservers** (it may say "managed by Cloudflare" — this button is still there).
+4. Choose **GoDaddy Nameservers (recommended)** → **Save** → confirm (**Continue** / **Yes**).
+5. Go back to the **DNS Records** tab. Within a minute or two it unlocks and you can add records.
+   If it still says it's managed elsewhere, refresh the page.
 
 ## Step 2 — Make the records match this list exactly
 
@@ -65,13 +69,7 @@ site's contact form. The new site sends email through your Microsoft 365, so the
 
 **Check your work:** the list should now have 12 records (plus GoDaddy's NS/SOA). Compare it line by line with the tables above.
 
-## Step 3 — Switch the nameservers back to GoDaddy (this makes it live)
-
-1. On the same DNS page, open the **Nameservers** tab → **Change Nameservers**.
-2. Choose **GoDaddy Nameservers (recommended)** → **Save** → confirm (**Continue** / **Yes**).
-3. It will say it can take up to 48 hours. In practice it's usually 15 minutes to a few hours.
-
-## Step 4 — Check everything (after about an hour)
+## Step 3 — Check everything (after about an hour)
 
 1. **Website:** open **https://wedderburnlaw.com** — you should see the new site.
    In Vercel → project **wedderburn-law-portal** → **Settings → Domains**, both addresses should show **Valid Configuration**.
@@ -85,6 +83,7 @@ site's contact form. The new site sends email through your Microsoft 365, so the
 
 - **Email stopped arriving:** compare the MX and TXT rows with the table above — that's almost always a typo or a missing record.
   Fix it at GoDaddy; it recovers on its own within the hour.
+- **GoDaddy added its own records after the switch** (a *Parked* A record, a `www` CNAME to `@`, or an MX for GoDaddy email forwarding): delete them — they clash with the list in step 2.
 - **Website shows the old site or "parked" page:** wait a little longer; if it persists after a few hours, check the two **A** records and the **www CNAME**.
 - **Need to undo:** set the nameservers back to `mia.ns.cloudflare.com` and `benedict.ns.cloudflare.com` — everything returns to how it was
   (as long as the old Cloudflare account still exists).
