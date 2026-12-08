@@ -112,6 +112,7 @@
         <h1>Meeting types</h1>
         <div class="ad-actions">
           <a class="ad-link" href="/book.html" target="_blank" rel="noopener">View scheduling page</a>
+          <button type="button" class="ad-link" id="seed-types">Copy my Calendly settings</button>
           <button type="button" class="btn-primary" id="new-type">New meeting type</button>
         </div>
       </div>
@@ -178,6 +179,8 @@
             </label>
             <label>Minimum notice (hours)<input name="minNoticeHours" type="number" min="0" max="720" step="1" /></label>
             <label>Book up to (days ahead)<input name="windowDays" type="number" min="1" max="365" /></label>
+            <label>Or only between: first day <small>(optional)</small><input name="rangeStart" type="date" /></label>
+            <label>…and last day <small>(optional; replaces "days ahead")</small><input name="rangeEnd" type="date" /></label>
             <label>Most per day <small>(blank = no limit)</small><input name="maxPerDay" type="number" min="1" max="50" /></label>
           </div>
         </fieldset>

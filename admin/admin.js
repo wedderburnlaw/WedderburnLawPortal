@@ -15,7 +15,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TZ = 'America/New_York';
 const DAYS = [['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'], ['sat', 'Saturday'], ['sun', 'Sunday']];
-const REMINDERS = [[10080, '1 week before'], [2880, '2 days before'], [1440, '1 day before'], [240, '4 hours before'], [60, '1 hour before'], [15, '15 minutes before']];
+const REMINDERS = [[10080, '1 week before'], [4320, '3 days before'], [2880, '2 days before'], [1440, '1 day before'], [240, '4 hours before'], [60, '1 hour before'], [15, '15 minutes before']];
 const LOC_KINDS = [['in_person', 'In person'], ['zoom', 'Zoom (your meeting link)'], ['teams', 'Microsoft Teams (link made automatically)'], ['phone_invitee', 'Phone — you call the client'], ['phone_host', 'Phone — client calls you'], ['custom', 'Other']];
 const views = ['signin', 'bookings', 'newbooking', 'types', 'type', 'settings', 'inquiries', 'email', 'activity'];
 
@@ -383,12 +383,9 @@ async function loadTypes() {
   await loadCommon();
   if (!types.length) {
     $('types-list').innerHTML = `<div class="ad-empty"><p>No meeting types yet.</p>
-      <p style="margin-top:10px">Start with your seven Calendly meeting types (names, lengths, days and locations). Their hours start at 9–5 for you to adjust.</p>
+      <p style="margin-top:10px">Start with your seven Calendly meeting types, copied with their exact hours, locations, buffers, notice and reminders.</p>
       <p style="margin-top:16px"><button type="button" class="btn-primary" id="seed">Add my Calendly meeting types</button></p></div>`;
-    $('seed').addEventListener('click', async (e) => {
-      e.target.disabled = true;
-      try { const r = await api('/api/admin/tools', { action: 'seed' }); toast(`${r.created} meeting types added.`); loadTypes(); } catch (err) { toast(err.message); e.target.disabled = false; }
-    });
+    $('seed').addEventListener('click', (e) => seedTypes(e.currentTarget));
     return;
   }
   const locShort = (t) => [...new Set((t.locations || []).map((l) => ({ in_person: 'In person', zoom: 'Zoom', teams: 'Teams', phone_invitee: 'Phone', phone_host: 'Phone' }[l.kind] || l.label || 'Other')))].join(' or ');
@@ -423,6 +420,13 @@ $('types-list').addEventListener('click', async (e) => {
   }
 });
 $('new-type').addEventListener('click', () => openType(null));
+async function seedTypes(btn) {
+  if (!window.confirm('Copy your 7 Calendly meeting types (hours, locations, buffers, notice, questions, reminders)?\n\nMeeting types with the same name are updated; your own changes to those will be replaced. Zoom links you entered are kept.')) return;
+  btn.disabled = true;
+  try { const r = await api('/api/admin/tools', { action: 'seed' }); toast(`Done: ${r.created} added, ${r.updated} updated.`); loadTypes(); }
+  catch (err) { toast(err.message); } finally { btn.disabled = false; }
+}
+$('seed-types').addEventListener('click', (e) => seedTypes(e.currentTarget));
 
 /* ── Meeting type editor ── */
 function rangeRow(r = { start: '09:00', end: '17:00' }, withDate = false) {
@@ -587,6 +591,8 @@ function openType(t) {
   f.elements.incrementMin.value = String(v.incrementMin ?? 30);
   f.elements.minNoticeHours.value = Math.round((v.minNoticeMin ?? 240) / 60);
   f.elements.windowDays.value = v.windowDays ?? 60;
+  f.elements.rangeStart.value = v.rangeStart || '';
+  f.elements.rangeEnd.value = v.rangeEnd || '';
   f.elements.maxPerDay.value = v.maxPerDay ?? '';
   f.elements.confirmationNote.value = v.confirmationNote || '';
 
@@ -636,6 +642,8 @@ $('type-form').addEventListener('submit', async (e) => {
     incrementMin: num('incrementMin', 30),
     minNoticeMin: num('minNoticeHours', 4) * 60,
     windowDays: num('windowDays', 60),
+    rangeStart: f.elements.rangeStart.value || '',
+    rangeEnd: f.elements.rangeEnd.value || '',
     maxPerDay: f.elements.maxPerDay.value ? num('maxPerDay') : null,
     questions: readQs(),
     reminders: [...$('reminder-checks').querySelectorAll('input:checked')].map((i) => Number(i.value)),
@@ -648,6 +656,7 @@ $('type-form').addEventListener('submit', async (e) => {
   if (!data.slug) problems.push('Give it a link name.');
   if (types.some((t) => t.slug === data.slug && t.id !== editing?.id)) problems.push('Another meeting type already uses that link name.');
   if (!data.locations.length) problems.push('Add at least one location.');
+  if (data.rangeStart && data.rangeEnd && data.rangeEnd < data.rangeStart) problems.push('The last booking day must be after the first.');
   for (const [day, list] of Object.entries(data.schedule)) for (const r of list) if (!r.start || !r.end || r.end <= r.start) problems.push(`Check the hours on ${DAYS.find(([k]) => k === day)[1]}: the end must be after the start.`);
   for (const o of data.dateOverrides) for (const r of o.intervals) if (r.end <= r.start) problems.push(`Check the hours on ${o.date}.`);
   if (data.locations.some((l) => l.kind === 'zoom' && l.url && !/^https:\/\//.test(l.url))) problems.push('The Zoom link should start with https://');

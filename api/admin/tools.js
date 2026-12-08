@@ -8,23 +8,40 @@ import { getSettings, outlookBusy } from '../_lib/scheduling.js';
 import { sendMail } from '../_lib/mail.js';
 import { nyDate, addDays, nyToUtc } from '../_lib/time.js';
 
+// Copied from the firm's Calendly event types (December 8, 2026).
+const h = (spec) => Object.fromEntries(Object.entries(spec).map(([d, txt]) => [d, txt.split(',').map((r) => { const [start, end] = r.split('-'); return { start, end }; })]));
 const OFFICE = { kind: 'in_person', label: 'Wedderburn Law office', address: '576 Central Avenue, Third Floor, East Orange, NJ 07018' };
-const ZOOM = { kind: 'zoom', url: '' };
-const hours = (days, start = '09:00', end = '17:00') => Object.fromEntries(days.map((d) => [d, [{ start, end }]]));
-const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri'];
-const ALL = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-const base = { active: true, bookingMode: 'office', bufferBeforeMin: 0, bufferAfterMin: 15, minNoticeMin: 1440, maxPerDay: null, windowDays: 60, incrementMin: 30, reminders: [1440, 60], dateOverrides: [], confirmationNote: '' };
-const ASK_TOPIC = { id: 'topic', label: 'What would you like to discuss?', type: 'textarea', required: false };
+const ZOOM = { kind: 'zoom', url: '' };   // add your Zoom meeting link in the dashboard
+const WE_CALL = { kind: 'phone_invitee' };
+const PREP = { id: 'prep', label: 'Please share anything that will help prepare for our meeting.', type: 'textarea', required: false };
+const STANDARD_WEEK = h({ mon: '12:00-14:00', tue: '09:30-11:30,14:00-16:00', wed: '09:00-11:00,12:00-14:00', thu: '08:30-10:00,10:00-11:30,13:00-14:30,15:30-17:00', fri: '12:00-14:30' });
+const FULL_WEEK = { ...STANDARD_WEEK, ...h({ sun: '14:00-16:00', sat: '09:00-11:00,12:00-14:00,15:00-17:00,18:00-20:00' }) };
+const day = (date, ranges) => ({ date, intervals: ranges ? ranges.split(',').map((r) => { const [start, end] = r.split('-'); return { start, end }; }) : [] });
+const base = { active: true, bookingMode: 'office', bufferBeforeMin: 0, bufferAfterMin: 0, minNoticeMin: 240, maxPerDay: null, windowDays: 60, incrementMin: 30, reminders: [1440], dateOverrides: [], rangeStart: '', rangeEnd: '', confirmationNote: '', description: '', questions: [PREP] };
 
-// From the firm's Calendly meeting types (December 2026). Hours start as 9–5 and should be adjusted.
 const STARTERS = [
-  { name: 'Initial Estate Planning Session', slug: 'initial-estate-planning-session', durationMin: 60, locations: [OFFICE, ZOOM], schedule: hours(WEEKDAYS), questions: [ASK_TOPIC], color: '#5c2d91' },
-  { name: '15-minute Introduction Phone Call', slug: 'introduction-call', durationMin: 15, locations: [{ kind: 'phone_invitee' }], schedule: hours(['tue', 'wed', 'thu', 'fri']), incrementMin: 15, bufferAfterMin: 5, minNoticeMin: 240, questions: [ASK_TOPIC], color: '#b09a5e', bookingMode: 'public' },
-  { name: 'Wedderburn Law Meeting', slug: 'meeting', durationMin: 30, locations: [OFFICE, ZOOM], schedule: hours(WEEKDAYS), questions: [], color: '#7b4cc4' },
-  { name: 'Client Design Meeting', slug: 'client-design-meeting', durationMin: 60, locations: [ZOOM], schedule: hours(ALL), questions: [], color: '#9b6cd4' },
-  { name: 'Seminar Attendee Initial Planning Session', slug: 'seminar-attendee-session', durationMin: 60, locations: [OFFICE, ZOOM], schedule: hours(ALL), questions: [{ id: 'seminar', label: 'Which seminar did you attend?', type: 'text', required: false }, ASK_TOPIC], color: '#5c2d91' },
-  { name: 'Founding Local Partner Conversation', slug: 'local-partner-conversation', durationMin: 45, locations: [ZOOM], schedule: hours(ALL), questions: [{ id: 'org', label: 'Your organization', type: 'text', required: true }], color: '#1a1228' },
-  { name: 'New York Signing Ceremony', slug: 'ny-signing-ceremony', durationMin: 120, locations: [{ kind: 'in_person', label: 'New York signing location', address: '' }], schedule: hours(['mon', 'tue', 'wed', 'sat']), incrementMin: 60, bufferBeforeMin: 15, bufferAfterMin: 30, maxPerDay: 2, questions: [], color: '#b09a5e' },
+  { name: '15-minute Introduction Phone Call', slug: 'introduction-call', bookingMode: 'public', durationMin: 15, color: '#b09a5e',
+    locations: [WE_CALL], schedule: h({ tue: '09:30-11:30,14:00-16:00', wed: '09:00-10:00,12:00-14:00', thu: '08:30-10:00,10:00-11:30,13:00-14:30,15:30-17:00', fri: '12:00-14:30' }),
+    description: 'A short, free phone call to get to know you and see how we can help. We will call you at the number you give.' },
+  { name: 'Initial Estate Planning Session', slug: 'initial-estate-planning-session', durationMin: 60, color: '#5c2d91',
+    locations: [ZOOM, OFFICE], schedule: STANDARD_WEEK, bufferBeforeMin: 30, bufferAfterMin: 15, incrementMin: 60, minNoticeMin: 14400,
+    rangeStart: '2027-01-01', rangeEnd: '2027-02-28', reminders: [4320, 1440],
+    questions: [{ ...PREP, required: true }],
+    dateOverrides: [day('2026-12-08'), day('2026-12-15', '09:30-11:30'), day('2027-01-12'), day('2027-01-15'), day('2027-01-19', '09:30-11:30'), day('2027-01-26', '15:00-16:00'), day('2027-02-06'), day('2027-02-07'), day('2027-02-16'), day('2027-02-23'), day('2027-02-25', '08:30-10:00,15:30-17:00')] },
+  { name: 'Wedderburn Law Meeting', slug: 'meeting', durationMin: 30, color: '#7b4cc4',
+    locations: [ZOOM, WE_CALL], schedule: { ...STANDARD_WEEK, ...h({ mon: '10:00-14:00' }) }, minNoticeMin: 8640, windowDays: 30 },
+  { name: 'Client Design Meeting', slug: 'client-design-meeting', durationMin: 60, color: '#9b6cd4',
+    locations: [ZOOM], schedule: FULL_WEEK },
+  { name: 'Seminar Attendee Initial Planning Session', slug: 'seminar-attendee-session', durationMin: 60, color: '#5c2d91',
+    locations: [ZOOM, OFFICE], schedule: FULL_WEEK, windowDays: 20 },
+  { name: 'Founding Local Partner Conversation', slug: 'local-partner-conversation', durationMin: 45, color: '#1a1228',
+    locations: [ZOOM], schedule: FULL_WEEK, windowDays: 21 },
+  { name: 'New York Signing Ceremony', slug: 'ny-signing-ceremony', durationMin: 120, color: '#b09a5e',
+    locations: [{ kind: 'in_person', label: 'Brooklyn signing location', address: '300 Cadman Plaza W, Brooklyn, NY 11201' }],
+    schedule: h({ mon: '10:30-12:30', tue: '10:00-12:00,13:00-15:00', wed: '10:00-12:00', sat: '09:00-11:00' }),
+    bufferBeforeMin: 60, bufferAfterMin: 60, incrementMin: 120, rangeStart: '2027-01-19', rangeEnd: '2027-02-23',
+    description: 'Please choose a signing ceremony date that works with your schedule.\n\nTuesdays are the preferred signing ceremony days. If you are running late, please contact our office as soon as possible.',
+    confirmationNote: 'If you need to reschedule, please provide at least 3 business days’ notice to avoid a $200 reprinting fee, which may also apply to cancellations or changes made after your documents have been finalized.\n\nDigital copies of your signed documents will be provided as soon as final processing is complete and may not be available the same day.' },
 ];
 
 export default async function handler(req, res) {
@@ -34,18 +51,33 @@ export default async function handler(req, res) {
   const b = body(req);
 
   if (b.action === 'seed') {
-    const existing = await db().collection('meetingTypes').limit(1).get();
-    if (!existing.empty) return json(res, 409, { error: 'Meeting types already exist.' });
-    let order = 0;
+    // Create the Calendly meeting types, or update ones with the same name (re-runnable).
+    const snap = await db().collection('meetingTypes').get();
+    const byName = new Map(snap.docs.map((d) => [String(d.data().name || '').trim().toLowerCase(), d]));
+    const slugs = new Set(snap.docs.map((d) => d.data().slug));
+    let created = 0, updated = 0, order = 0;
     for (const t of STARTERS) {
-      await db().collection('meetingTypes').add({ ...base, ...t, sortOrder: order++, description: '', createdAt: FieldValue.serverTimestamp(), createdBy: admin });
+      const data = { ...base, ...t, sortOrder: order++, updatedAt: FieldValue.serverTimestamp(), updatedBy: admin };
+      const existing = byName.get(t.name.toLowerCase());
+      if (existing) {
+        // keep its link and any Zoom link already entered
+        const old = existing.data();
+        data.slug = old.slug || data.slug;
+        data.locations = data.locations.map((l) => (l.kind === 'zoom' ? { ...l, url: (old.locations || []).find((x) => x.kind === 'zoom')?.url || '' } : l));
+        await existing.ref.set({ ...data, createdAt: old.createdAt || FieldValue.serverTimestamp() });
+        updated++;
+      } else {
+        if (slugs.has(data.slug)) data.slug = `${data.slug}-2`;
+        await db().collection('meetingTypes').add({ ...data, createdAt: FieldValue.serverTimestamp(), createdBy: admin });
+        created++;
+      }
     }
     const settingsRef = db().collection('settings').doc('scheduling');
     if (!(await settingsRef.get()).exists) {
       await settingsRef.set({ timezone: 'America/New_York', outlookSync: false, calendarUser: admin, hostName: 'Kimberly Wedderburn Henderson, Esq.', daysOff: [] });
     }
-    await logActivity({ action: 'types.seeded', by: admin, details: `${STARTERS.length} meeting types` });
-    return json(res, 200, { ok: true, created: STARTERS.length });
+    await logActivity({ action: 'types.seeded', by: admin, details: `${created} created, ${updated} updated from Calendly copy` });
+    return json(res, 200, { ok: true, created, updated });
   }
 
   if (b.action === 'test-outlook') {

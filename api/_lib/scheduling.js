@@ -43,6 +43,9 @@ export function normalizeType(id, t) {
     minNoticeMin: t.minNoticeMin == null ? 240 : Number(t.minNoticeMin),
     maxPerDay: t.maxPerDay ? Number(t.maxPerDay) : null,
     windowDays: Number(t.windowDays) || 60,
+    // Optional fixed booking period (like Calendly's "within a date range"): 'YYYY-MM-DD' or ''.
+    rangeStart: /^\d{4}-\d{2}-\d{2}$/.test(t.rangeStart || '') ? t.rangeStart : '',
+    rangeEnd: /^\d{4}-\d{2}-\d{2}$/.test(t.rangeEnd || '') ? t.rangeEnd : '',
     incrementMin: Number(t.incrementMin) || 30,
     questions: Array.isArray(t.questions) ? t.questions : [],
     reminders: Array.isArray(t.reminders) ? t.reminders.map(Number) : [1440, 60],
@@ -80,9 +83,18 @@ export function hoursFor(type, settings, ymd) {
   if ((settings.daysOff || []).some((d) => d.date === ymd)) return [];
   const override = type.dateOverrides.find((o) => o.date === ymd);
   const list = override ? (override.intervals || []) : (type.schedule[dayKey(ymd)] || []);
-  return list
+  const ivs = list
     .filter((iv) => iv.start && iv.end && toMin(iv.end) > toMin(iv.start))
-    .map((iv) => [toMin(iv.start), toMin(iv.end)]);
+    .map((iv) => [toMin(iv.start), toMin(iv.end)])
+    .sort((a, b) => a[0] - b[0]);
+  // Join ranges that touch or overlap (e.g. 8:30–10:00 and 10:00–11:30 → 8:30–11:30), as Calendly does.
+  const merged = [];
+  for (const iv of ivs) {
+    const last = merged[merged.length - 1];
+    if (last && iv[0] <= last[1]) last[1] = Math.max(last[1], iv[1]);
+    else merged.push([...iv]);
+  }
+  return merged;
 }
 
 const overlaps = (a0, a1, b0, b1) => a0 < b1 && b0 < a1;
@@ -133,8 +145,10 @@ export async function bookingsBetween(fromMs, toMs) {
 export async function openSlots(type, settings, fromYmd, toYmd, opts = {}) {
   const now = opts.now ?? Date.now();
   const today = localDate(new Date(now));
-  const lastDay = addDays(today, type.windowDays);
+  let lastDay = addDays(today, type.windowDays);
+  if (type.rangeEnd) lastDay = type.rangeEnd; // a fixed period replaces "days ahead"
   if (fromYmd < today) fromYmd = today;
+  if (type.rangeStart && fromYmd < type.rangeStart) fromYmd = type.rangeStart;
   if (toYmd > lastDay) toYmd = lastDay;
   if (fromYmd > toYmd) return { slots: [] };
 
