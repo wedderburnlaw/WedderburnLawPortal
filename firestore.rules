@@ -1,508 +1,81 @@
 rules_version = '2';
+
+// Wedderburn Law — who can read and change what in Firebase.
+// The website's server (Vercel) uses a service account and is not limited by these rules.
+// Browsers: the public has NO direct access. Only admins signed in with their
+// wedderburnlaw.com Microsoft account, and listed in the "admins" collection, can read or edit.
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Helper to get the current user's role safely
-    function getRole() {
-      return request.auth != null ? (
-        request.auth.token.get('role', '') != '' ? request.auth.token.role :
-        request.auth.token.get('admin', false) == true ? 'owner' :
-        (request.auth.token.email != null && exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower())))
-          ? get(/databases/$(database)/documents/admins/$(request.auth.token.email.lower())).data.get('role', 'staff')
-          : (request.auth.token.email != null && exists(/databases/$(database)/documents/admins/$(request.auth.token.email)))
-            ? get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.get('role', 'staff')
-            : exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-              ? get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('role', 'staff')
-              : 'guest'
-      ) : 'guest';
-    }
-    
-    // Helper to verify if the user is an owner
-    function isOwner() {
-      return request.auth != null && (
-        request.auth.token.get('admin', false) == true ||
-        request.auth.token.get('role', '') == 'owner' ||
-        getRole() == 'owner' ||
-        (request.auth.token.email != null && (
-          (exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower())) && get(/databases/$(database)/documents/admins/$(request.auth.token.email.lower())).data.get('role', '') == 'owner') ||
-          (exists(/databases/$(database)/documents/admins/$(request.auth.token.email)) && get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.get('role', '') == 'owner')
-        )) ||
-        (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('role', '') == 'owner')
-      );
-    }
 
-    // Helper to verify if the user is an admin (exists in admins collection or is owner)
+    function signedInWithMicrosoft() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'microsoft.com'
+        && request.auth.token.email != null;
+    }
     function isAdmin() {
-      return request.auth != null && (
-        isOwner() ||
-        request.auth.token.get('admin', false) == true ||
-        request.auth.token.get('role', '') in ['owner', 'admin', 'staff'] ||
-        (request.auth.token.email != null && (
-          exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower())) ||
-          exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
-        )) ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+      return signedInWithMicrosoft()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower()));
     }
 
-    // Helper to check granular custom role permissions
-    function hasPermission(perm) {
-      let roleId = getRole();
-      return roleId == 'owner' || (
-        roleId != null && 
-        get(/databases/$(database)/documents/roles/$(roleId)).data.permissions[perm] == true
-      );
-    }
-    
-    // Validation Helpers
-    function isOnlyDecrementing(field) {
-      return request.resource.data[field] <= resource.data[field];
-    }
-    
-    function isOnlyIncrementing(field) {
-      return request.resource.data[field] >= resource.data[field];
-    }
-    
-    function isNotModifying(fields) {
-      let keys = request.resource.data.diff(resource.data).affectedKeys();
-      return !keys.hasAny(fields);
+    // One document per admin, named by their email (e.g. kimberly@wedderburnlaw.com).
+    // Added by hand in the Firebase console; nobody can add admins from a browser.
+    match /admins/{email} {
+      allow get: if signedInWithMicrosoft() && request.auth.token.email.lower() == email;
+      allow list, write: if false;
     }
 
-    // Admins Database Security
-    match /admins/{adminEmail} {
-      // Allows the public website to see who is online to display the green badge!
-      allow read: if true;
-      
-      // ONLY Owners can add or remove people entirely
-      allow create, delete: if isOwner();
-      
-      // A person can update their own profile (name, online status), but they CANNOT change their own role. 
-      // Only owners can change roles!
-      allow update: if isOwner() || 
-        (((request.auth.uid == adminEmail) || (request.auth.token.email != null && request.auth.token.email.lower() == adminEmail.lower())) && 
-         request.resource.data.get('role', 'staff') == resource.data.get('role', 'staff'));
+    // Meeting types and scheduling settings: edited only from the dashboard.
+    match /meetingTypes/{id} {
+      allow read, write: if isAdmin();
     }
-    
-    // Active Sessions (Dashboard Sidebar & Guest Chat)
-    match /activeSessions/{sessionId} {
-      // ONLY admins can list/query sessions across the platform. Anonymous users cannot list or snoop.
-      allow list: if isAdmin();
-      allow get, write: if true;
+    match /settings/{id} {
+      allow read, write: if isAdmin();
     }
-    
-    // Chat Sessions and Messages
-    match /chats/{sessionId} {
-      // ONLY admins can list/query chat sessions. Anonymous users cannot list or search chats.
-      allow list: if isAdmin();
-      allow get, write: if true;
-      match /{allSubcollections=**} {
-        allow read, write: if true;
-      }
-    }
-    
-    // Custom Roles (RBAC)
-    match /roles/{roleId} {
+
+    // Appointments. Created, moved and cancelled only by the website's server (so Outlook and
+    // emails stay in step). Admins may mark them completed / no-show and add private notes.
+    match /bookings/{id} {
       allow read: if isAdmin();
-      allow write: if isOwner();
+      allow update: if isAdmin()
+        && resource.data.status != 'cancelled'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'hostNotes', 'updatedAt', 'updatedBy'])
+        && request.resource.data.status in ['confirmed', 'completed', 'no_show'];
+      allow create, delete: if false;
     }
 
-    // ==============================================
-    // NEW: POS & Inventory Rules
-    // ==============================================
-    
-    // POS Products / Inventory Data
-    match /pos_products/{productId} {
-      // Only admins can modify inventory. Public can read it for the store.
-      allow read: if true;
-      allow write: if isAdmin(); 
-      // Allow public checkout to decrement stock, but never arbitrarily set it
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock']) 
-                    && isOnlyDecrementing('stock');
-    }
-    
-    // POS Categories
-    match /pos_categories/{categoryId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    
-    // POS Orders / Checkout Receipts
-    // POS Orders / Checkout Receipts
-    match /pos_orders/{orderId} {
-      // Admins can read, create, and update
-      allow read, create, update: if isAdmin();
-      // Enforce granular delete permission
-      allow delete: if hasPermission('canDeleteOrders');
-      
-      // Public / guest customers can create new orders during checkout, ticket purchase, or booking
-      allow create: if (
-        (request.resource.data.keys().hasAll(['status', 'total']) && request.resource.data.status in ['pending', 'paid']) ||
-        (request.resource.data.keys().hasAll(['type', 'total']) && request.resource.data.type in ['ticket', 'ecommerce', 'd2c_drop', 'booking']) ||
-        (request.resource.data.keys().hasAll(['status', 'items']) && request.resource.data.status in ['pending', 'paid'])
-      );
-                    
-      // Allow public to read an order if they have the exact order ID (tracking links) or query paid/pending checkout receipts by paymentId
-      allow get: if true;
-      allow read: if true;
-
-      // Allow public customers to update pending orders to complete checkout, or update paid ticket/checkout metadata (like QR codes and payment IDs)
-      allow update: if resource.data.status == 'pending' || 
-                    (resource.data.status in ['pending', 'paid'] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['qrCodeUrl', 'stripePaymentId', 'paidAt', 'paidAmount', 'status', 'loyaltyPointsAwarded', 'loyaltyPointsEarned']));
-
-      // Logged in portal customers can read their own orders and claim them
-      allow read, update: if request.auth != null && (
-        resource.data.customerId == request.auth.uid || 
-        (request.auth.token.email != null && (
-          resource.data.customerId == request.auth.token.email.lower() ||
-          resource.data.customerEmail == request.auth.token.email.lower() ||
-          resource.data.customerEmail == request.auth.token.email
-        ))
-      );
-      // Assigned drivers can read and update their delivery orders
-      allow read, update: if request.auth != null && request.auth.token.email != null && (
-        resource.data.get('driverEmail', '') == request.auth.token.email.lower() ||
-        resource.data.get('driverEmail', '') == request.auth.token.email
-      );
-    }
-    
-    // POS Coupons
-    match /pos_coupons/{couponId} {
-      allow read: if true;
-      allow write: if isAdmin();
-      // Allow checkout to record coupon usage increment
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['timesUsed', 'usedCount']) 
-                    && (isOnlyIncrementing('timesUsed') || isOnlyIncrementing('usedCount'));
+    // Used by the server to stop two people booking the same time at once.
+    match /scheduleLocks/{id} {
+      allow read, write: if false;
     }
 
-    
-    // CRM Customers
-    match /pos_customers/{customerId} {
-      // Allow single document get and queries (needed for guest checkout, loyalty lookups, and username availability check)
-      allow get: if true;
-      allow list: if true;
-      
-      // Public / guest users can create profiles during checkout, lead capture, bookings, or contact cards
-      allow create: if true;
-                    
-      // Allow profile updates (contact info, address, unlocked drops, booking sync, loyalty points upon purchase)
-      allow update: if true;
-
-      // Restrict deletion to admins or account linkage cleanup
-      allow delete: if isAdmin() || (
-        request.auth != null && (
-          customerId.matches('guest_.*') || 
-          resource.data.get('authUid', '') == '' ||
-          (request.auth.token.email != null && resource.data.get('email', '').lower() == request.auth.token.email.lower())
-        )
-      );
-
-      // Customer Subcollections (SMS messages, Email messages, Activity notes, private staff logs)
-      // Kept strictly admin-only for complete privacy
-      match /{allSubcollections=**} {
-        allow read, write: if isAdmin();
-      }
+    match /contacts/{id} {
+      allow read, update: if isAdmin();
+      allow create, delete: if false;
     }
 
-    // POS / CRM Leads
-    match /pos_leads/{leadId} {
-      allow read, write: if isAdmin();
-      allow create, update: if true; // Public contact/lead capture forms
-    }
-
-    // Subscribers (Newsletter)
-    match /subscribers/{subscriberId} {
-      allow create: if true;
-      allow read, update, delete: if (request.auth != null && resource.data.email == request.auth.token.email.lower()) || isAdmin();
-      allow write: if isAdmin();
-    }
-    
-    // Bookings
-    match /bookings/{bookingId} {
-      allow read, write: if isAdmin();
-      allow delete: if hasPermission('canDeleteBookings');
-      // Public can create bookings and fetch by exact ID (management links in email)
-      allow create, get: if true;
-      // Allow customer to reschedule, update notes, accept proposals, or cancel their booking
-      allow update: if request.resource.data.diff(resource.data).affectedKeys()
-                      .hasOnly([
-                        'status', 'confirmedAt', 'name', 'service', 'services', 'instructions', 'token',
-                        'date', 'time', 'phone', 'meetingType', 'meetingLocation', 
-                        'proposedDate', 'proposedTime', 'proposedMeetingType', 'proposedMeetingLocation', 
-                        'rescheduleNote', 'rescheduleProposedBy', 'updatedAt', 'notes'
-                      ])
-                    && request.resource.data.status in ['cancelled', 'reschedule_requested', 'pending', 'confirmed'];
-      // Portal customers can read their own bookings
-      allow read: if request.auth != null && (
-        (request.auth.token.email != null && (
-          resource.data.email == request.auth.token.email.lower() ||
-          resource.data.email == request.auth.token.email
-        )) ||
-        resource.data.userId == request.auth.uid ||
-        resource.data.customerId == request.auth.uid
-      );
-    }
-    
-    // ==============================================
-    // NEW: Events & Forms
-    // ==============================================
-    
-    // Events
-    match /events/{eventId} {
-      // Public can view events, admins can modify
-      allow read: if true;
-      allow create, update: if isAdmin();
-      allow delete: if hasPermission('canDeleteEvents');
-      // Allow public to increment ticketsSold during checkout, but never arbitrarily set
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ticketsSold'])
-                    && isOnlyIncrementing('ticketsSold');
-    }
-    
-    // Forms (Templates)
-    match /forms/{formId} {
-      // Public can read forms, admins can modify
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    
-    // Form Sessions (Pre-filled links)
-    match /form_sessions/{sessionId} {
-      // Anyone with the link can read and write (to submit)
-      allow read, write: if true;
-    }
-    
-    // Form Submissions
-    match /form_submissions/{submissionId} {
-      // Admins can read/write all. Anyone can create a submission.
+    match /inquiries/{id} {
       allow read: if isAdmin();
-      allow create: if true;
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'notes', 'updatedAt', 'updatedBy']);
+      allow create, delete: if false;
     }
-    
-    // Global & System Settings (Loyalty, Branding, Chat, AI, Delivery, Diagnostics, Hours, etc.)
-    match /settings/{settingId} {
-      allow read: if true;
-      allow write: if isAdmin() || isOwner();
-    }
-    
-    // Blog Posts
-    match /blog_posts/{postId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    
-    // Time Entries (Payroll)
-    match /time_entries/{entryId} {
+
+    // Records of every email sent. Read-only, even for admins.
+    match /emailLog/{id} {
       allow read: if isAdmin();
-      allow create: if isAdmin();
-      allow update, delete: if isOwner();
-    }
-    
-    // Locations
-    match /locations/{locationId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    
-    // Online Store & Delivery Orders (Legacy/Duplicate)
-    match /orders/{orderId} {
-      allow read, create, update: if isAdmin();
-      allow delete: if hasPermission('canDeleteOrders');
-      allow create: if request.resource.data.keys().hasAll(['status', 'total']) 
-                    && request.resource.data.status == 'pending';
-      allow read, update: if resource.data.status == 'pending';
-      allow read: if request.auth != null && resource.data.customerId == request.auth.uid;
-      allow read, update: if request.auth != null && request.auth.token.email != null && resource.data.customerEmail == request.auth.token.email;
+      allow write: if false;
     }
 
-    // Invoices Module
-    match /invoices/{invoiceId} {
-      allow read, write: if isAdmin();
-      allow read: if true; // Public can fetch invoice doc and query by invoiceNumber or orderId for payment links
-      // Public can create paired invoices during store checkout or guest order flows
-      allow create: if (
-        request.resource.data.keys().hasAll(['orderId', 'invoiceNumber', 'totalAmount']) ||
-        request.resource.data.keys().hasAll(['orderId', 'status', 'total']) ||
-        request.resource.data.get('type', '') == 'invoice' ||
-        request.resource.data.get('source', '') in ['ecommerce_store', 'store_checkout', 'pos_order', 'portal_checkout']
-      );
-      // Allow checkout payment status update, contract execution sync, and customer portal linkage
-      allow update: if request.resource.data.diff(resource.data).affectedKeys()
-                      .hasOnly([
-                        'status', 'paidAmount', 'paidAt', 'stripePaymentId', 'paymentMethod', 
-                        'paymentPlan', 'contractStatus', 'contractSignedAt', 'updatedAt', 
-                        'customerId', 'clientEmail', 'notes', 'loyaltyPointsAwarded', 'loyaltyPointsEarned'
-                      ]);
+    // Who changed what. Admins can add entries but never edit or remove them.
+    match /activity/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.by == request.auth.token.email.lower();
+      allow update, delete: if false;
     }
 
-    // E-Signatures & Contracts Module
-    match /contracts/{contractId} {
-      allow read, write: if isAdmin();
-      allow get: if true; // Public can fetch via e-signature link to sign
-      // Allow signing submission from public or client
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'signatureDataUrl', 'signedAt', 'signerName', 'signerTitle', 'signerIp', 'updatedAt', 'history']) && request.resource.data.status == 'signed';
-      allow read: if request.auth != null && (
-        (request.auth.token.email != null && (
-          resource.data.clientEmail == request.auth.token.email.lower() ||
-          resource.data.get('customerEmail', '') == request.auth.token.email.lower() ||
-          resource.data.get('email', '') == request.auth.token.email.lower()
-        )) ||
-        resource.data.customerId == request.auth.uid
-      );
-    }
-
-    match /gift_cards/{cardId} {
-      allow read, write: if isAdmin();
-      allow get: if true; // Public checkout validation
-    }
-
-    match /membership_plans/{planId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /subscriptions/{subscriptionId} {
-      allow read, write: if isAdmin();
-      allow read: if request.auth != null && (
-        (request.auth.token.email != null && resource.data.customerEmail == request.auth.token.email.lower()) ||
-        resource.data.customerId == request.auth.uid
-      );
-    }
-
-    match /agency_subscriptions/{subscriptionId} {
-      allow read, write: if isAdmin();
-      allow read: if request.auth != null && (
-        (request.auth.token.email != null && (
-          resource.data.clientEmail == request.auth.token.email.lower() ||
-          resource.data.email == request.auth.token.email.lower()
-        )) ||
-        resource.data.customerId == request.auth.uid
-      );
-    }
-
-    match /discounts/{discountId} {
-      allow read: if true;
-      allow write: if isAdmin();
-      // Allow checkout to increment coupon usage count
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedCount', 'timesUsed'])
-                    && (isOnlyIncrementing('usedCount') || isOnlyIncrementing('timesUsed'));
-    }
-
-    match /reviews/{reviewId} {
-      allow read: if true;
-      allow create: if true;
-      allow update, delete: if isAdmin();
-    }
-
-    // Video Rooms & WebRTC Roster
-    match /video_rooms/{roomId} {
-      allow read, write: if true;
-      match /participants/{participantId} {
-        allow read, write, delete: if true;
-      }
-    }
-
-    // Direct-to-Consumer (D2C) Public Catalog Metadata
-    match /d2c_content/{dropId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    // Direct-to-Consumer (D2C) Protected Vault (Secure URLs & Asset Links)
-    match /d2c_vault/{dropId} {
-      // Accessible ONLY by admins, or authenticated users who are active VIP members or unlocked this drop
-      allow read: if isAdmin() || (
-        request.auth != null && (
-          exists(/databases/$(database)/documents/pos_customers/$(request.auth.token.email.lower())) && (
-            get(/databases/$(database)/documents/pos_customers/$(request.auth.token.email.lower())).data.get('isMember', false) == true ||
-            dropId in get(/databases/$(database)/documents/pos_customers/$(request.auth.token.email.lower())).data.get('unlockedDrops', [])
-          )
-        )
-      );
-      allow write: if isAdmin();
-    }
-
-    // Contacts & NFC Card Exchanges
-    match /contacts/{contactId} {
-      allow read, write: if isAdmin();
-      allow create: if true;
-    }
-    
-    // Support Tickets & Inquiries
-    match /support_tickets/{ticketId} {
-      allow read, write: if isAdmin();
-      allow create: if true;
-      allow read, update: if request.auth != null && (
-        (request.auth.token.email != null && resource.data.email == request.auth.token.email.lower()) ||
-        resource.data.userId == request.auth.uid
-      );
-    }
-
-    // Driver & Delivery Dispatch Orders
-    match /dispatch_orders/{orderId} {
-      allow read, write: if isAdmin();
-      allow read, update: if request.auth != null;
-    }
-
-    // Custom Store Pages & Catalogs
-    match /store_pages/{pageId} {
-      allow read: if true;
-      allow write: if isAdmin() || isOwner() || request.auth != null;
-    }
-
-    // AI Operations & Cold-Lead Review Queue
-    match /ai_review_queue/{draftId} {
-      allow read, write: if isAdmin() || isOwner();
-    }
-
-    // AI Operations & Copilot Chat History
-    match /ai_copilot_messages/{messageId} {
-      allow read, write: if isAdmin() || isOwner();
-    }
-
-    // AI Operations & Outbox Staged Cold-Lead Drafts
-    match /ai_drafts/{draftId} {
-      allow read, write: if isAdmin() || isOwner();
-    }
-
-    // Inbound Lead & Customer Emails
-    match /inbound_emails/{emailId} {
-      allow read, write: if isAdmin() || isOwner();
-    }
-
-    // Social Media Posts & Content
-    match /social_posts/{postId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    // Live Video Streams & Ephemeral P2P Chat
-    match /live_streams/{streamId} {
-      allow read: if true;
-      allow write: if isAdmin() || isOwner();
-      // Allow public tip modal to increment total tips aggregate
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['totalTipsAmount'])
-                    && isOnlyIncrementing('totalTipsAmount');
-      match /chat/{messageId} {
-        allow read, create: if true;
-        allow update, delete: if isAdmin() || isOwner();
-      }
-      match /{allSubcollections=**} {
-        allow read: if true;
-        allow write: if isAdmin() || isOwner();
-      }
-    }
-
-    // Live Stream Super Chat Tips
-    match /live_stream_tips/{tipId} {
-      allow read, create: if true;
-      allow update, delete: if isAdmin() || isOwner();
-    }
-
-    // UNO Game Rooms (Ephemeral Multiplayer)
-    match /uno_rooms/{roomId} {
-      allow read, write: if true;
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
-
-

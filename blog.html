@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Estate planning insights, elder law guidance, and legacy planning tips from Kimberly Wedderburn Henderson, Esq. — serving New Jersey and New York families." />
+  <meta property="og:title" content="Blog | Wedderburn Law" />
+  <meta property="og:description" content="Practical estate planning and elder law insights for modern families in New Jersey and New York." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://wedderburnlaw.com/blog.html" />
+  <title>Blog | Wedderburn Law</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg" />
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+  <style>
+    .fade-in { opacity: 0; transform: translateY(24px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── PAGE HEADER ── */
+    .blog-header {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 480px;
+      background: var(--white);
+    }
+    .blog-header-left {
+      padding: 80px 56px 80px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      border-right: 0.5px solid var(--border);
+    }
+    .blog-header-left .eyebrow { margin-bottom: 20px; }
+    .page-title {
+      font-family: var(--font-display);
+      font-size: 56px; font-weight: 300; line-height: 1.05;
+      color: var(--text-primary);
+    }
+    .page-title em { font-style: italic; color: var(--purple); }
+    .page-subtitle {
+      font-size: 15px; font-weight: 300; line-height: 1.8;
+      color: var(--text-body); max-width: 420px;
+      margin-top: 24px;
+    }
+    .blog-header-right {
+      position: relative; overflow: hidden;
+      background: var(--dark);
+    }
+    .blog-header-right img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center top;
+      display: block;
+    }
+    .photo-caption {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: var(--purple);
+      padding: 16px 24px;
+      z-index: 3;
+    }
+    .photo-caption-name {
+      font-family: var(--font-display);
+      font-size: 16px; font-weight: 400;
+      color: var(--white); letter-spacing: 0.04em;
+    }
+    .photo-caption-title {
+      font-size: 10px; font-weight: 300;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: rgba(255,255,255,0.55); margin-top: 4px;
+    }
+
+    /* ── BLOG LISTING ── */
+    .blog-listing {
+      padding: 80px 48px;
+      background: var(--cream);
+    }
+    .blog-listing-header {
+      margin-bottom: 52px;
+    }
+    .blog-listing-header h2 {
+      font-family: var(--font-display);
+      font-size: 38px; font-weight: 300;
+      color: var(--text-primary); line-height: 1.15;
+      margin-top: 14px;
+    }
+    .blog-listing-header h2 em {
+      font-style: italic; color: var(--purple);
+    }
+
+    /* ── FEATURED POST ── */
+    .post-featured {
+      background: var(--white);
+      border: 0.5px solid var(--border);
+      margin-bottom: 2px;
+    }
+    .post-featured-inner {
+      padding: 52px 48px;
+    }
+    .post-meta {
+      display: flex; align-items: center; gap: 16px;
+      margin-bottom: 24px;
+    }
+    .post-tag {
+      font-size: 10px; font-weight: 400;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--white); background: var(--purple);
+      padding: 5px 14px;
+    }
+    .post-date {
+      font-size: 11px; font-weight: 300;
+      color: var(--text-subtle); letter-spacing: 0.08em;
+    }
+    .post-title {
+      font-family: var(--font-display);
+      font-size: 36px; font-weight: 300; line-height: 1.15;
+      color: var(--text-primary); margin-bottom: 20px;
+    }
+    .post-title em { font-style: italic; color: var(--purple); }
+    .post-excerpt {
+      font-size: 15px; font-weight: 300; line-height: 1.85;
+      color: var(--text-body); margin-bottom: 32px;
+      max-width: 680px;
+    }
+    .post-read-more {
+      display: inline-block;
+      font-size: 11px; font-weight: 400;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--purple);
+      border-bottom: 0.5px solid var(--purple);
+      padding-bottom: 2px;
+      transition: opacity 0.2s;
+    }
+    .post-read-more:hover { opacity: 0.7; }
+
+    /* ── FULL ARTICLE VIEW ── */
+    .article-body {
+      padding: 72px 48px;
+      background: var(--white);
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .article-eyebrow { margin-bottom: 20px; }
+    .article-title {
+      font-family: var(--font-display);
+      font-size: 44px; font-weight: 300; line-height: 1.1;
+      color: var(--text-primary); margin-bottom: 12px;
+    }
+    .article-title em { font-style: italic; color: var(--purple); }
+    .article-date {
+      font-size: 12px; font-weight: 300;
+      color: var(--text-subtle); letter-spacing: 0.1em;
+      margin-bottom: 40px;
+      padding-bottom: 28px;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .article-body h2 {
+      font-family: var(--font-display);
+      font-size: 26px; font-weight: 300;
+      color: var(--text-primary); line-height: 1.2;
+      margin: 44px 0 16px;
+    }
+    .article-body h2 em { font-style: italic; color: var(--purple); }
+    .article-p {
+      font-size: 16px; font-weight: 300;
+      line-height: 1.9; color: var(--text-body);
+      margin-bottom: 20px;
+    }
+    .article-p strong { color: var(--text-primary); font-weight: 500; }
+    .article-p em { font-style: italic; color: var(--purple); }
+    .article-list {
+      list-style: none; margin: 0 0 24px 0; padding: 0;
+    }
+    .article-list li {
+      font-size: 15px; font-weight: 300; line-height: 1.8;
+      color: var(--text-body); padding: 8px 0 8px 20px;
+      border-bottom: 0.5px solid var(--border);
+      position: relative;
+    }
+    .article-list li::before {
+      content: '';
+      position: absolute; left: 0; top: 50%;
+      transform: translateY(-50%);
+      width: 6px; height: 6px;
+      background: var(--gold);
+      border-radius: 50%;
+    }
+    .article-list li strong { color: var(--text-primary); font-weight: 500; }
+    .article-pullquote {
+      border-left: 2px solid var(--purple);
+      padding: 20px 28px;
+      margin: 40px 0;
+      background: #faf8fd;
+    }
+    .article-pullquote p {
+      font-family: var(--font-display);
+      font-size: 20px; font-weight: 400; font-style: italic;
+      color: var(--dark); line-height: 1.5; margin: 0;
+    }
+    .stat-block {
+      background: var(--cream);
+      border: 0.5px solid var(--border);
+      padding: 28px 32px;
+      margin: 32px 0;
+    }
+    .stat-block ul {
+      list-style: none; padding: 0; margin: 0;
+    }
+    .stat-block li {
+      font-size: 14px; font-weight: 300; line-height: 1.8;
+      color: var(--text-body); padding: 6px 0;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .stat-block li:last-child { border-bottom: none; }
+    .stat-block li strong { color: var(--text-primary); font-weight: 500; }
+    .article-closing {
+      border-top: 0.5px solid var(--border);
+      margin-top: 56px; padding-top: 40px;
+    }
+    .article-closing p {
+      font-size: 15px; font-weight: 300;
+      line-height: 1.9; color: var(--text-body);
+      margin-bottom: 16px;
+    }
+    .article-closing .signature {
+      font-family: var(--font-display);
+      font-size: 18px; font-weight: 300;
+      color: var(--purple); margin-top: 28px;
+    }
+
+    /* ── CTA BAND ── */
+    .cta-band {
+      background: var(--purple);
+      padding: 72px 48px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 48px; align-items: center;
+    }
+    .cta-band-title {
+      font-family: var(--font-display);
+      font-size: 38px; font-weight: 300;
+      color: var(--white); line-height: 1.15;
+    }
+    .cta-band-title em { font-style: italic; color: var(--gold-light, #e8d5a3); }
+    .cta-band-sub {
+      font-size: 14px; font-weight: 300;
+      color: rgba(255,255,255,0.65);
+      margin-top: 10px; max-width: 500px; line-height: 1.7;
+    }
+    .btn-white {
+      display: inline-block;
+      background: var(--white); color: var(--purple);
+      font-family: var(--font-body); font-size: 12px;
+      font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase;
+      padding: 16px 36px; border: none; white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+    .btn-white:hover { opacity: 0.88; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1024px) {
+      .blog-header { grid-template-columns: 1fr; }
+      .blog-header-right { min-height: 420px; }
+      .cta-band { grid-template-columns: 1fr; gap: 28px; }
+    }
+    @media (max-width: 768px) {
+      .blog-header-left { padding: 56px 24px; }
+      .page-title { font-size: 40px; }
+      .blog-listing { padding: 56px 24px; }
+      .post-featured-inner { padding: 36px 24px; }
+      .article-body { padding: 48px 24px; }
+      .post-title { font-size: 26px; }
+      .article-title { font-size: 32px; }
+      .cta-band { padding: 56px 24px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════════════════
+       NAVIGATION
+  ══════════════════════════════════════════ -->
+  <nav class="site-nav" role="navigation" aria-label="Main navigation">
+    <a href="index.html" class="nav-logo" aria-label="Wedderburn Law — Home">
+      <svg class="nav-logo-icon" viewBox="0 0 150 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M71 150 Q70 132 72 120 Q74 110 75 104 Q76 110 78 120 Q80 132 79 150Z" fill="#5c2d91"/>
+        <path d="M56 150 Q75 146 94 150 L92 157 Q75 153 58 157Z" fill="#5c2d91"/>
+        <path d="M16 118 Q45 112 75 111 Q105 112 134 118" stroke="#5c2d91" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M75 104 Q52 102 38 92 Q24 80 28 66 Q32 54 46 52 Q58 50 66 60 Q70 66 75 72 Q80 66 84 60 Q92 50 104 52 Q118 54 122 66 Q126 80 112 92 Q98 102 75 104Z" fill="#6b3cb4"/>
+        <path d="M75 72 Q58 70 46 60 Q36 50 40 38 Q44 28 56 26 Q66 24 72 34 Q74 40 75 46 Q76 40 78 34 Q84 24 94 26 Q106 28 110 38 Q114 50 104 60 Q92 70 75 72Z" fill="#7b4cc4"/>
+        <path d="M75 46 Q64 44 58 34 Q52 24 58 16 Q64 8 75 8 Q86 8 92 16 Q98 24 92 34 Q86 44 75 46Z" fill="#8b5cd4"/>
+        <circle cx="24" cy="118" r="3.5" fill="#b09a5e"/>
+        <line x1="24" y1="121" x2="22" y2="140" stroke="#b09a5e" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M10 140 Q22 148 34 140" stroke="#b09a5e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <line x1="10" y1="140" x2="34" y2="140" stroke="#b09a5e" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="126" cy="118" r="3.5" fill="#b09a5e"/>
+        <line x1="126" y1="121" x2="128" y2="136" stroke="#b09a5e" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M116 136 Q128 144 140 136" stroke="#b09a5e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <line x1="116" y1="136" x2="140" y2="136" stroke="#b09a5e" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="75" cy="114" r="4.5" fill="#b09a5e"/>
+      </svg>
+      <div class="nav-wordmark">
+        <div class="name">Wedderburn</div>
+        <div class="rule-row">
+          <div class="rule-line"></div>
+          <div class="law">Law</div>
+        </div>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html#services">Services</a></li>
+      <li><a href="index.html#who-we-serve">Who We Serve</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="blog.html" class="active">Blog</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+    <a href="index.html#contact" class="nav-cta">Schedule a Consultation</a>
+    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+
+  <!-- ══════════════════════════════════════════
+       PAGE HEADER
+  ══════════════════════════════════════════ -->
+  <section class="blog-header" aria-label="Blog header">
+    <div class="blog-header-left">
+      <p class="eyebrow">Wedderburn Law</p>
+      <h1 class="page-title">Legacy<br>Planning<br><em>Insights.</em></h1>
+      <p class="page-subtitle">
+        Practical guidance on estate planning, elder law, and building
+        generational wealth — written for modern families in New Jersey and New York.
+      </p>
+    </div>
+    <div class="blog-header-right">
+      <img
+        src="images/kimberly-at-desk.jpg"
+        alt="Kimberly Wedderburn Henderson, Esq. at her desk — estate planning attorney in New Jersey and New York"
+      />
+      <div class="photo-caption">
+        <div class="photo-caption-name">Kimberly Wedderburn Henderson, Esq.</div>
+        <div class="photo-caption-title">Principal Attorney &amp; Founder &nbsp;·&nbsp; Licensed in NY &amp; NJ</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════
+       BLOG LISTING + FEATURED POST
+  ══════════════════════════════════════════ -->
+  <section class="blog-listing fade-in" aria-label="Blog posts">
+    <div class="blog-listing-header">
+      <p class="eyebrow">Latest Posts</p>
+      <h2>From the <em>Legacy Architect.</em></h2>
+    </div>
+
+    <!-- Featured post card -->
+    <article class="post-featured" id="estate-planning-for-mothers">
+      <div class="post-featured-inner">
+        <div class="post-meta">
+          <span class="post-tag">Estate Planning</span>
+          <span class="post-date">May 11, 2026</span>
+        </div>
+        <h2 class="post-title">
+          The One Gift Every Mother Deserves:<br>
+          <em>A Plan That Protects Her and the People She Loves</em>
+        </h2>
+        <p class="post-excerpt">
+          Happy Mother's Day to all the mothers, grandmothers, aunties, bonus moms,
+          doublemommy families, daughters caring for parents, and every woman who holds
+          a family together with love, labor, and quiet strength. Mothers often carry
+          the institutional knowledge of a family — but what happens if she cannot?
+          This Mother's Day, the most meaningful gift may be a plan that protects her.
+        </p>
+        <a href="#full-post" class="post-read-more">Read the full post →</a>
+      </div>
+    </article>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════
+       FULL ARTICLE
+  ══════════════════════════════════════════ -->
+  <article id="full-post" class="fade-in" aria-label="Full blog post">
+    <div class="article-body">
+
+      <p class="eyebrow article-eyebrow">Estate Planning · May 11, 2026</p>
+      <h1 class="article-title">
+        The One Gift Every Mother Deserves:<br>
+        <em>A Plan That Protects Her and the People She Loves</em>
+      </h1>
+      <p class="article-date">By Kimberly Wedderburn Henderson, Esq. &nbsp;·&nbsp; May 11, 2026</p>
+
+      <p class="article-p">
+        Happy Mother's Day to all the mothers, grandmothers, aunties, bonus moms,
+        doublemommy families, daughters caring for parents, and every woman who holds
+        a family together with love, labor, and quiet strength.
+      </p>
+
+      <p class="article-p">
+        Years ago, I saw a Mother's Day cartoon meme with something along the lines of:
+        <em>"Job Description: Mother. You work all year, including evenings and weekends.
+        You get one vacation day, and technically you have to work that day too."</em>
+      </p>
+
+      <p class="article-p">
+        It was funny, in a tragically accurate way — and I forwarded it to a few mom friends.
+        But the sentiment behind it raises a deeper question:
+        <strong>How are mothers and their loved ones cared for and protected when they cannot do so themselves?</strong>
+      </p>
+
+      <h2>The Invisible Architecture Mothers Build</h2>
+
+      <p class="article-p">Mothers often carry the institutional knowledge of a family. They know:</p>
+
+      <ul class="article-list">
+        <li>the school contacts</li>
+        <li>the medical history</li>
+        <li>the extracurricular schedule</li>
+        <li>the caregiving needs of aging parents</li>
+        <li>the financial rhythms of the household</li>
+      </ul>
+
+      <p class="article-p">And they do all of this while contributing essential income to the household — but at what cost?</p>
+
+      <div class="stat-block">
+        <ul>
+          <li>Mothers lose an estimated <strong>$295,000 in lifetime earnings</strong> due to unpaid caregiving responsibilities across generations (AARP, 2023).</li>
+          <li>Women who take time out of the workforce for caregiving experience an average <strong>15 percent reduction in lifetime earnings</strong> (U.S. Department of Labor, 2022).</li>
+          <li>Nearly <strong>one in four caregivers</strong> is a millennial or Gen X mother caring for both young children and aging parents (Pew Research Center, 2023).</li>
+        </ul>
+      </div>
+
+      <p class="article-p">
+        These losses compound over time, affecting retirement security, long-term care options,
+        and the financial stability of the entire family.
+      </p>
+
+      <h2>The Superwoman Illusion</h2>
+
+      <p class="article-p">
+        The mother who remembers every appointment, manages every detail, and supports multiple
+        generations looks unstoppable. And in many ways, she is.
+      </p>
+
+      <div class="article-pullquote">
+        <p>But if she becomes incapacitated, even temporarily, the question becomes: who steps into her role, and how can they begin to fill her void?</p>
+      </div>
+
+      <p class="article-p">
+        No legal document can replace a mother. But the right plan can protect her, preserve
+        her knowledge, and ensure her family is supported if the unexpected happens.
+        This is where thoughtful estate planning becomes an act of care.
+      </p>
+
+      <h2>Essential Estate Planning Tools for Mothers</h2>
+
+      <p class="article-p"><strong>1. Guardianship Planning and Letter of Intent</strong></p>
+      <p class="article-p">
+        Parents can name a guardian in their will and set up a trust to ensure financial support
+        for their children. The guardian cares for the child; the trust specifies what funds are
+        available for childcare, managed by a responsible adult. However, legal documents don't
+        fully capture daily routines and values — a <strong>Letter of Intent</strong> addresses
+        this gap. It covers educational preferences, medical needs, cultural values, schedules,
+        contacts, and expectations, providing continuity and encouraging mothers to share responsibilities.
+      </p>
+
+      <p class="article-p"><strong>2. Power of Attorney (POA)</strong></p>
+      <p class="article-p">
+        A Power of Attorney allows a mother to appoint someone she trusts to manage financial
+        and legal matters if she cannot do so herself. A well-drafted POA can ensure continuity
+        in managing household finances, business interests, and personal affairs.
+      </p>
+
+      <p class="article-p"><strong>3. Health Care Proxy and Living Will</strong></p>
+      <p class="article-p">
+        These documents allow a mother to designate a health care agent and outline her preferences
+        for medical treatment. They reduce confusion during emergencies and help ensure that
+        her wishes are respected.
+      </p>
+
+      <p class="article-p"><strong>4. Revocable Living Trust</strong></p>
+      <p class="article-p">
+        A revocable living trust provides seamless management of assets during incapacity and
+        efficient distribution after death. The mother can serve as her own trustee and appoint
+        a successor trustee to step in if needed. Trusts are flexible and can be tailored to
+        specific family structures — including blended families, single-parent households,
+        and multigenerational caregiving arrangements.
+      </p>
+
+      <p class="article-p"><strong>5. Beneficiary Designations</strong></p>
+      <p class="article-p">Beneficiary designations on life insurance, retirement accounts, and other financial instruments should be reviewed regularly. These designations often override the terms of a will or trust, so alignment is essential. Common issues include:</p>
+      <ul class="article-list">
+        <li>ex-spouses still listed</li>
+        <li>parents listed instead of a current partner</li>
+        <li>minor children named outright</li>
+      </ul>
+      <p class="article-p">A beneficiary review ensures the plan works as intended.</p>
+
+      <h2>A Mother's Day Gift That Actually Helps</h2>
+
+      <p class="article-p">Gifts are wonderful. Flowers are lovely. Brunch is appreciated.</p>
+      <p class="article-p">But the most meaningful support often comes from doing, not asking. Instead of saying "Let me know if you need anything," consider:</p>
+      <ul class="article-list">
+        <li>helping her schedule her estate planning consultation</li>
+        <li>taking a task off her plate</li>
+        <li>helping her gather documents</li>
+        <li>encouraging her to protect what she has built</li>
+      </ul>
+      <p class="article-p">Mothers take care of everyone else first. Sometimes the best gift is helping her take care of herself.</p>
+
+      <div class="article-closing">
+        <p>
+          To every mother — new, seasoned, single, partnered, chosen, adoptive, grand, great-grand,
+          and everything in between — thank you for the work you do that no one sees and the love
+          you give that holds entire worlds together.
+        </p>
+        <p>Happy Mother's Day 2026.</p>
+        <p>
+          When you are ready to protect the legacy you are building, Wedderburn Law is here to
+          support you with warmth, clarity, and a plan that honors everything you pour into your family.
+        </p>
+        <div class="signature">— Kimberly Wedderburn Henderson, Esq.</div>
+      </div>
+
+    </div>
+  </article>
+
+
+  <!-- ══════════════════════════════════════════
+       CTA BAND
+  ══════════════════════════════════════════ -->
+  <div class="cta-band fade-in" aria-label="Schedule a consultation">
+    <div>
+      <h2 class="cta-band-title">
+        Ready to build your<br>family's <em>legacy?</em>
+      </h2>
+      <p class="cta-band-sub">
+        Schedule a consultation with Kimberly and take the first step toward clarity,
+        protection, and a plan built around your family's unique story. Video conferencing
+        available to clients across New York and New Jersey.
+      </p>
+    </div>
+    <a href="index.html#contact" class="btn-white">Schedule a Consultation</a>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════ -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-main">
+      <div>
+        <div class="footer-logo">
+          <svg class="footer-logo-icon" viewBox="0 0 150 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M71 150 Q70 132 72 120 Q74 110 75 104 Q76 110 78 120 Q80 132 79 150Z" fill="#9b6cd4"/>
+            <path d="M56 150 Q75 146 94 150 L92 157 Q75 153 58 157Z" fill="#8b5cd4"/>
+            <path d="M16 118 Q45 112 75 111 Q105 112 134 118" stroke="#9b6cd4" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M75 104 Q52 102 38 92 Q24 80 28 66 Q32 54 46 52 Q58 50 66 60 Q70 66 75 72 Q80 66 84 60 Q92 50 104 52 Q118 54 122 66 Q126 80 112 92 Q98 102 75 104Z" fill="#7b4cc4"/>
+            <path d="M75 72 Q58 70 46 60 Q36 50 40 38 Q44 28 56 26 Q66 24 72 34 Q74 40 75 46 Q76 40 78 34 Q84 24 94 26 Q106 28 110 38 Q114 50 104 60 Q92 70 75 72Z" fill="#8b5cd4"/>
+            <path d="M75 46 Q64 44 58 34 Q52 24 58 16 Q64 8 75 8 Q86 8 92 16 Q98 24 92 34 Q86 44 75 46Z" fill="#9b6cd4"/>
+            <circle cx="24" cy="118" r="3.5" fill="#d4b87a"/>
+            <line x1="24" y1="121" x2="22" y2="140" stroke="#d4b87a" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="10" y1="140" x2="34" y2="140" stroke="#d4b87a" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="126" cy="118" r="3.5" fill="#d4b87a"/>
+            <line x1="126" y1="121" x2="128" y2="136" stroke="#d4b87a" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="116" y1="136" x2="140" y2="136" stroke="#d4b87a" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="75" cy="114" r="4.5" fill="#d4b87a"/>
+          </svg>
+          <div class="footer-wordmark">
+            <div class="name">Wedderburn</div>
+            <div class="rule"></div>
+            <div class="law">Law</div>
+          </div>
+        </div>
+        <p class="footer-tagline">
+          Inclusive legacy planning for every generation,
+          every family, every individual.<br><br>
+          Licensed in New York &amp; New Jersey.<br>
+          Video conferencing consultations available.
+        </p>
+      </div>
+      <div>
+        <p class="footer-col-title">Services</p>
+        <ul class="footer-links">
+          <li><a href="services.html#estate-planning">Estate Planning</a></li>
+          <li><a href="services.html#elder-law">Elder Law</a></li>
+          <li><a href="services.html#small-business">Small Business Planning</a></li>
+          <li><a href="index.html#who-we-serve">Who We Serve</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-title">Contact</p>
+        <ul class="footer-links">
+          <li class="prominent"><a href="tel:+12018980287">(201) 898-0287</a></li>
+          <li class="prominent"><a href="mailto:info@wedderburnlaw.com">info@wedderburnlaw.com</a></li>
+          <li style="margin-top:4px"><a href="index.html#contact">Schedule a Consultation →</a></li>
+        </ul>
+        <address class="footer-address">
+          576 Central Avenue, Third Floor<br>
+          East Orange, NJ 07018
+        </address>
+      </div>
+      <div>
+        <p class="footer-col-title">Connect</p>
+        <ul class="footer-links">
+          <li><a href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+          <li><a href="#" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">&copy; 2026 Wedderburn Law LLC. All rights reserved.</p>
+      <div class="footer-legal-block">
+        <p class="footer-legal-heading">Attorney Advertising.</p>
+        <p class="footer-legal">
+          This website is maintained by Wedderburn Law for informational purposes and constitutes
+          attorney advertising under applicable rules. The content is intended for viewers in
+          New York and New Jersey and is not a solicitation in any jurisdiction where this website
+          or its content fails to comply with applicable laws, rules, regulations, or ethical requirements.
+        </p>
+        <p class="footer-legal">
+          <strong>No legal advice; no attorney-client relationship.</strong> The information on this
+          website is general in nature and is not legal advice. Viewing this website, using information
+          from it, or contacting Wedderburn Law through this website, email links, forms, chat,
+          messaging, or any other method does not create an attorney-client relationship. An
+          attorney-client relationship is formed only by a written engagement agreement signed by
+          Wedderburn Law and the client, after any required conflict checks.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

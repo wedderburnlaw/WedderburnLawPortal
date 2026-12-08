@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Meet Kimberly Wedderburn Henderson, Esq. — founder of Wedderburn Law, estate planning and elder law attorney licensed in New York and New Jersey." />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="About Kimberly Wedderburn Henderson, Esq. | Wedderburn Law" />
+  <meta property="og:description" content="A Legacy Architect dedicated to inclusive estate planning for immigrant communities, small business owners, young families, and people of color." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://wedderburnlaw.com/about.html" />
+
+  <title>About | Wedderburn Law</title>
+
+  <link rel="stylesheet" href="css/styles.css" />
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg" />
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+
+  <style>
+    /* ── Page-specific styles ── */
+
+    /* Fade-in utility */
+    .fade-in { opacity: 0; transform: translateY(24px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 520px;
+      max-height: 720px;
+      background: var(--white);
+    }
+    .page-header-left {
+      padding: 80px 56px 80px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      border-right: 0.5px solid var(--border);
+    }
+    .page-header-left .eyebrow { margin-bottom: 20px; }
+    .page-title {
+      font-family: var(--font-display);
+      font-size: 56px; font-weight: 300; line-height: 1.05;
+      color: var(--text-primary);
+    }
+    .page-title em { font-style: italic; color: var(--purple); }
+    .page-subtitle {
+      font-size: 15px; font-weight: 300; line-height: 1.8;
+      color: var(--text-body); max-width: 420px;
+      margin-top: 24px;
+    }
+
+    /* Photo panel */
+    .page-header-right {
+      background: var(--dark);
+      position: relative; overflow: hidden;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .photo-wrap {
+      position: relative; z-index: 2;
+      width: 100%; height: 100%;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .attorney-photo {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center 22%;
+      display: block;
+    }
+    .photo-caption {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: var(--purple);
+      padding: 16px 24px;
+      z-index: 3;
+    }
+    .photo-caption-name {
+      font-family: var(--font-display);
+      font-size: 16px; font-weight: 400;
+      color: var(--white); letter-spacing: 0.04em;
+    }
+    .photo-caption-title {
+      font-size: 10px; font-weight: 300;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: rgba(255,255,255,0.55); margin-top: 4px;
+    }
+    .photo-ring {
+      position: absolute; border-radius: 50%;
+      border: 0.5px solid rgba(176,154,94,0.12);
+      pointer-events: none;
+    }
+    .photo-accent {
+      position: absolute; top: 28px; right: 28px;
+      width: 40px; height: 2px;
+      background: var(--gold); z-index: 4;
+    }
+
+    /* ── CREDENTIALS STRIP ── */
+    .credentials {
+      background: var(--purple);
+      padding: 28px 48px;
+      display: flex; align-items: center;
+    }
+    .cred-item {
+      flex: 1; text-align: center;
+      padding: 0 24px;
+      border-right: 0.5px solid rgba(255,255,255,0.18);
+    }
+    .cred-item:last-child { border-right: none; }
+    .cred-label {
+      font-size: 10px; font-weight: 400;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 5px;
+    }
+    .cred-value {
+      font-family: var(--font-display);
+      font-size: 15px; font-weight: 400;
+      color: var(--white); line-height: 1.3;
+    }
+
+    /* ── STORY SECTION ── */
+    .story {
+      padding: 96px 48px;
+      background: var(--white);
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    /* Sidebar identity tags */
+    .story-sidebar {}
+    .sidebar-label {
+      font-size: 10px; font-weight: 400;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 20px;
+    }
+    .identity-list { list-style: none; }
+    .identity-item {
+      padding: 14px 0;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .identity-item:first-child { border-top: 0.5px solid var(--border); }
+    .identity-name {
+      font-family: var(--font-display);
+      font-size: 16px; font-weight: 400; color: var(--text-primary);
+      line-height: 1.2;
+    }
+    .identity-sub {
+      font-size: 11px; font-weight: 300; font-style: italic;
+      color: var(--text-subtle); margin-top: 3px;
+    }
+
+    /* Story main */
+    .story-main {}
+    .story-eyebrow { margin-bottom: 20px; }
+    .story-headline {
+      font-family: var(--font-display);
+      font-size: 42px; font-weight: 300; line-height: 1.1;
+      color: var(--text-primary); margin-bottom: 32px;
+    }
+    .story-headline em { font-style: italic; color: var(--purple); }
+    .story-body {
+      font-size: 15.5px; font-weight: 300;
+      line-height: 1.9; color: var(--text-body);
+      margin-bottom: 24px;
+    }
+    .story-body strong { color: var(--text-primary); font-weight: 500; }
+
+    /* Pull quote */
+    .pullquote {
+      border-left: 2px solid var(--purple);
+      padding: 20px 28px;
+      margin: 40px 0;
+      background: #faf8fd;
+    }
+    .pullquote p {
+      font-family: var(--font-display);
+      font-size: 22px; font-weight: 400; font-style: italic;
+      color: var(--dark); line-height: 1.5;
+    }
+
+    /* ── WHY SECTION — dark ── */
+    .why {
+      background: var(--dark);
+      padding: 96px 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .why-eyebrow { color: var(--gold); margin-bottom: 20px; }
+    .why-title {
+      font-family: var(--font-display);
+      font-size: 46px; font-weight: 300;
+      color: #f0edf8; line-height: 1.15; margin-bottom: 32px;
+    }
+    .why-title em { font-style: italic; color: #c4a8e8; }
+    .why-body {
+      font-size: 15px; font-weight: 300;
+      line-height: 1.9; color: rgba(240,237,248,0.82);
+      margin-bottom: 20px;
+    }
+    .why-body strong { color: rgba(240,237,248,0.96); font-weight: 400; }
+
+    /* Mission cards */
+    .mission-cards { display: flex; flex-direction: column; gap: 1px; background: #2d1a4a; }
+    .mission-card {
+      background: #221436;
+      padding: 26px 28px;
+      display: flex; gap: 20px; align-items: flex-start;
+    }
+    .mc-num {
+      font-family: var(--font-display);
+      font-size: 28px; font-weight: 300;
+      color: var(--gold); line-height: 1;
+      flex-shrink: 0; width: 28px;
+    }
+    .mc-title {
+      font-family: var(--font-display);
+      font-size: 18px; font-weight: 400;
+      color: #ffffff; margin-bottom: 7px;
+    }
+    .mc-body {
+      font-size: 13px; font-weight: 300;
+      line-height: 1.7; color: rgba(240,237,248,0.78);
+    }
+
+    /* ── WHO SHE SERVES ── */
+    .serves {
+      padding: 96px 48px;
+      background: var(--cream);
+    }
+    .serves-header { margin-bottom: 52px; }
+    .serves-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px; background: var(--border);
+      border: 0.5px solid var(--border);
+    }
+    .serve-card {
+      background: var(--white);
+      padding: 36px 32px;
+      transition: background 0.2s;
+    }
+    .serve-card:hover { background: #faf8fd; }
+    .serve-gold { width: 20px; height: 2px; background: var(--gold); margin-bottom: 18px; }
+    .serve-title {
+      font-family: var(--font-display);
+      font-size: 20px; font-weight: 400;
+      color: var(--text-primary); margin-bottom: 12px;
+    }
+    .serve-body {
+      font-size: 14px; font-weight: 300;
+      line-height: 1.75; color: var(--text-body);
+    }
+
+    /* ── CTA BAND ── */
+    .cta-band {
+      background: var(--purple);
+      padding: 72px 48px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 48px; align-items: center;
+    }
+    .cta-band-title {
+      font-family: var(--font-display);
+      font-size: 38px; font-weight: 300;
+      color: var(--white); line-height: 1.15;
+    }
+    .cta-band-title em { font-style: italic; color: var(--gold-light); }
+    .cta-band-sub {
+      font-size: 13px; font-weight: 300;
+      color: rgba(255,255,255,0.65);
+      margin-top: 10px; max-width: 500px; line-height: 1.7;
+    }
+    .btn-white {
+      display: inline-block;
+      background: var(--white); color: var(--purple);
+      font-family: var(--font-body); font-size: 12px;
+      font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase;
+      padding: 16px 36px; border: none; white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+    .btn-white:hover { opacity: 0.88; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1024px) {
+      .page-header { grid-template-columns: 1fr; max-height: none; }
+      .page-header-right { min-height: 480px; max-height: 600px; }
+      .story { grid-template-columns: 1fr; gap: 48px; }
+      .why { grid-template-columns: 1fr; gap: 48px; }
+      .cta-band { grid-template-columns: 1fr; gap: 28px; }
+    }
+    @media (max-width: 768px) {
+      .page-header-left { padding: 56px 24px; }
+      .page-title { font-size: 40px; }
+      .credentials { flex-direction: column; gap: 24px; padding: 36px 24px; }
+      .cred-item { border-right: none; border-bottom: 0.5px solid rgba(255,255,255,0.18); padding: 0 0 20px; }
+      .cred-item:last-child { border-bottom: none; padding-bottom: 0; }
+      .story { padding: 64px 24px; }
+      .why { padding: 64px 24px; }
+      .serves { padding: 64px 24px; }
+      .serves-grid { grid-template-columns: 1fr; }
+      .cta-band { padding: 56px 24px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════════════════
+       NAVIGATION
+  ══════════════════════════════════════════ -->
+  <nav class="site-nav" role="navigation" aria-label="Main navigation">
+    <a href="index.html" class="nav-logo" aria-label="Wedderburn Law — Home">
+      <svg class="nav-logo-icon" viewBox="0 0 150 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M71 150 Q70 132 72 120 Q74 110 75 104 Q76 110 78 120 Q80 132 79 150Z" fill="#5c2d91"/>
+        <path d="M56 150 Q75 146 94 150 L92 157 Q75 153 58 157Z" fill="#5c2d91"/>
+        <path d="M16 118 Q45 112 75 111 Q105 112 134 118" stroke="#5c2d91" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M75 104 Q52 102 38 92 Q24 80 28 66 Q32 54 46 52 Q58 50 66 60 Q70 66 75 72 Q80 66 84 60 Q92 50 104 52 Q118 54 122 66 Q126 80 112 92 Q98 102 75 104Z" fill="#6b3cb4"/>
+        <path d="M75 72 Q58 70 46 60 Q36 50 40 38 Q44 28 56 26 Q66 24 72 34 Q74 40 75 46 Q76 40 78 34 Q84 24 94 26 Q106 28 110 38 Q114 50 104 60 Q92 70 75 72Z" fill="#7b4cc4"/>
+        <path d="M75 46 Q64 44 58 34 Q52 24 58 16 Q64 8 75 8 Q86 8 92 16 Q98 24 92 34 Q86 44 75 46Z" fill="#8b5cd4"/>
+        <circle cx="24" cy="118" r="3.5" fill="#b09a5e"/>
+        <line x1="24" y1="121" x2="22" y2="140" stroke="#b09a5e" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M10 140 Q22 148 34 140" stroke="#b09a5e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <line x1="10" y1="140" x2="34" y2="140" stroke="#b09a5e" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="126" cy="118" r="3.5" fill="#b09a5e"/>
+        <line x1="126" y1="121" x2="128" y2="136" stroke="#b09a5e" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M116 136 Q128 144 140 136" stroke="#b09a5e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <line x1="116" y1="136" x2="140" y2="136" stroke="#b09a5e" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="75" cy="114" r="4.5" fill="#b09a5e"/>
+      </svg>
+      <div class="nav-wordmark">
+        <div class="name">Wedderburn</div>
+        <div class="rule-row">
+          <div class="rule-line"></div>
+          <div class="law">Law</div>
+        </div>
+      </div>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="index.html#services">Services</a></li>
+      <li><a href="index.html#who-we-serve">Who We Serve</a></li>
+      <li><a href="about.html" class="active">About</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+
+    <a href="index.html#contact" class="nav-cta">Schedule a Consultation</a>
+
+    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+
+  <!-- ══════════════════════════════════════════
+       PAGE HEADER
+  ══════════════════════════════════════════ -->
+  <section class="page-header" aria-label="About the attorney">
+
+    <div class="page-header-left">
+      <p class="eyebrow">About the Attorney</p>
+      <h1 class="page-title">Your Legacy<br><em>Architect.</em></h1>
+      <p class="page-subtitle">
+        Kimberly Wedderburn Henderson, Esq. is the principal attorney and founder
+        of Wedderburn Law — an estate planning and elder law practice dedicated
+        to securing legacies and protecting multigenerational families.
+      </p>
+    </div>
+
+    <div class="page-header-right">
+      <div class="photo-ring" style="width:380px;height:380px;top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+      <div class="photo-ring" style="width:240px;height:240px;top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+      <div class="photo-accent" aria-hidden="true"></div>
+      <div class="photo-wrap">
+        <img
+          src="images/kimberly-headshot-v2.jpg"
+          alt="Kimberly Wedderburn Henderson, Esq., principal attorney and founder of Wedderburn Law, smiling in a navy blazer"
+          class="attorney-photo"
+        />
+        <div class="photo-caption">
+          <div class="photo-caption-name">Kimberly Wedderburn Henderson, Esq.</div>
+          <div class="photo-caption-title">Principal Attorney &amp; Founder &nbsp;·&nbsp; Licensed in NY &amp; NJ</div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- ══════════════════════════════════════════
+       CREDENTIALS STRIP
+  ══════════════════════════════════════════ -->
+  <div class="credentials" aria-label="Credentials">
+    <div class="cred-item">
+      <div class="cred-label">Education</div>
+      <div class="cred-value">Fordham University School of Law</div>
+    </div>
+    <div class="cred-item">
+      <div class="cred-label">Licensed In</div>
+      <div class="cred-value">New York &amp; New Jersey</div>
+    </div>
+    <div class="cred-item">
+      <div class="cred-label">Experience</div>
+      <div class="cred-value">Nearly 20 Years</div>
+    </div>
+    <div class="cred-item">
+      <div class="cred-label">Background</div>
+      <div class="cred-value">Education &amp; Special Education Law</div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       STORY
+  ══════════════════════════════════════════ -->
+  <section class="story fade-in" aria-label="Kimberly's story">
+
+    <!-- Sidebar -->
+    <aside class="story-sidebar">
+      <p class="sidebar-label">Kimberly is a</p>
+      <ul class="identity-list">
+        <li class="identity-item">
+          <div class="identity-name">Daughter &amp; Sister</div>
+          <div class="identity-sub">Brooklyn-raised, Caribbean roots</div>
+        </li>
+        <li class="identity-item">
+          <div class="identity-name">Wife &amp; Mother</div>
+          <div class="identity-sub">Raising her family in Essex County, NJ</div>
+        </li>
+        <li class="identity-item">
+          <div class="identity-name">2nd Gen Immigrant</div>
+          <div class="identity-sub">Jamaican &amp; Barbadian heritage</div>
+        </li>
+        <li class="identity-item">
+          <div class="identity-name">First-Gen Professional</div>
+          <div class="identity-sub">Teacher turned Fordham-trained attorney</div>
+        </li>
+        <li class="identity-item">
+          <div class="identity-name">Business Owner</div>
+          <div class="identity-sub">Wife of a business owner</div>
+        </li>
+        <li class="identity-item">
+          <div class="identity-name">Legacy Architect</div>
+          <div class="identity-sub">Principal Attorney &amp; Founder</div>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main story -->
+    <div class="story-main">
+      <p class="eyebrow story-eyebrow">Her Story</p>
+      <h2 class="story-headline">
+        "<span style="color:var(--purple)">Planning</span> never makes<br>the <span style="color:var(--purple)">Journey</span> <em>any less fun.</em>"
+      </h2>
+
+      <p class="story-body">
+        This was my mother's favorite quote when I was a child, and she still recites it to my
+        children and nieces today. I remember hearing it most often during summer breaks. I'd wake
+        up late with grand ideas of spontaneous trips to the beach or an amusement park, hoping
+        she'd say yes and let the day unfold without a plan.
+      </p>
+
+      <p class="story-body">
+        She never did. She would smile, say "no, not today," offer a day in the future, and then
+        recite her mantra.
+      </p>
+
+      <p class="story-body">
+        Through those moments, she taught me that planning ahead — preparing for the worst, hoping
+        for the best, and starting early to make room for the unexpected — doesn't take away from
+        the joy of the journey. It can actually enhance it.
+      </p>
+
+      <p class="story-body">
+        The lessons in her mantra ring loudly now, and they've become the foundation of how I
+        support my clients today.
+      </p>
+
+      <div class="pullquote">
+        <p>"I've witnessed the loss of property, wealth, security — and even family relationships — that comes from the lack of planning. That loss is preventable. That's why I built this firm."</p>
+      </div>
+
+      <p class="story-body">
+        Kimberly Wedderburn Henderson is the youngest child and only daughter of Caribbean
+        immigrants from Jamaica and Barbados. Born and raised in Brooklyn, she comes from
+        a large extended family that started out all living in Brooklyn and has slowly
+        migrated to New Jersey. She has been proud to call Essex County, NJ home since
+        2020, where she is raising her own family. She is a mother of two, a wife, a
+        business owner, and a dear friend and sister to many first-generation professionals,
+        parents, and individuals from all walks of life.
+      </p>
+
+      <p class="story-body">
+        Kimberly's professional career spans nearly 20 years, beginning as a
+        <strong>New York City Special Education teacher.</strong> Her passion for teaching
+        and guidance carried her to Fordham University School of Law, where she earned her
+        J.D. and transitioned into special education law before ultimately founding
+        Wedderburn Law. She is licensed to practice law in both New York and New Jersey.
+      </p>
+
+      <p class="story-body">
+        Personally, Kimberly has always been passionate about financial literacy,
+        wealth-building, and the importance of collaboration and communication in
+        multigenerational families. She understands what it is like to be in the
+        sandwich generation, to witness family assets lost, and to have needs go unheard.
+        A passion for serving her community — and a deep desire to help others avoid the
+        losses that come without a plan — led to the birth of Wedderburn Law.
+      </p>
+    </div>
+
+  </section>
+
+
+  <!-- ══════════════════════════════════════════
+       THE VISION — dark section
+  ══════════════════════════════════════════ -->
+  <section class="why fade-in" aria-label="Kimberly's vision">
+
+    <div>
+      <p class="eyebrow why-eyebrow">The Vision</p>
+      <h2 class="why-title">
+        Estate Planning is Not Just About <span style="color:#f0edf8;font-style:normal;">Death.</span><br>
+        It is about how you and your family will <em style="color:#c4a8e8;">Live</em> —<br>
+        for generations to come.
+      </h2>
+      <p class="why-body">
+        It is about <strong>how you and your family will live — for generations to come.</strong>
+        Clients at Wedderburn Law receive the legal framework to age with dignity, access the
+        care they need in their later years without surrendering hard-earned assets, and secure
+        a future for their minor children.
+      </p>
+      <p class="why-body">
+        Small businesses are positioned as valuable, transferable assets. Digital assets are
+        protected and preserved. Every client leaves with an intentional plan — made long before
+        a crisis — for how the legacy of their hard work will be passed down.
+      </p>
+      <p class="why-body">
+        Wedderburn Law also supports people already in crisis, providing the tools and strategies
+        needed to access care and protect assets when the unexpected happens without a plan in place.
+      </p>
+    </div>
+
+    <div>
+      <p class="eyebrow why-eyebrow">What Every Client Receives</p>
+      <div class="mission-cards">
+        <div class="mission-card">
+          <div class="mc-num">01</div>
+          <div>
+            <div class="mc-title">A plan to age with dignity</div>
+            <div class="mc-body">The legal framework to access long-term care without surrendering the assets you have worked a lifetime to build.</div>
+          </div>
+        </div>
+        <div class="mission-card">
+          <div class="mc-num">02</div>
+          <div>
+            <div class="mc-title">Protection for minor children</div>
+            <div class="mc-body">A guardianship plan ensuring children are cared for by a trusted person and financially supported to maintain their quality of life.</div>
+          </div>
+        </div>
+        <div class="mission-card">
+          <div class="mc-num">03</div>
+          <div>
+            <div class="mc-title">A secured business legacy</div>
+            <div class="mc-body">Your small business positioned as a valuable, transferable asset — a meaningful part of the legacy you pass down.</div>
+          </div>
+        </div>
+        <div class="mission-card">
+          <div class="mc-num">04</div>
+          <div>
+            <div class="mc-title">Protected digital assets</div>
+            <div class="mc-body">Ensuring your digital assets are not lost — they can be accessed, used, and maintained by the people you choose.</div>
+          </div>
+        </div>
+        <div class="mission-card">
+          <div class="mc-num">05</div>
+          <div>
+            <div class="mc-title">Plain-language clarity</div>
+            <div class="mc-body">Every legal document comes with plain-language explanations, visuals, digital storage guidance, supervised execution, and clear next steps.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- ══════════════════════════════════════════
+       WHO SHE SERVES
+  ══════════════════════════════════════════ -->
+  <section class="serves fade-in" aria-label="Who Wedderburn Law serves">
+    <div class="serves-header">
+      <p class="eyebrow">Who She Serves</p>
+      <h2 class="section-title" style="margin-top:14px">
+        Built intentionally<br>for <em>our communities.</em>
+      </h2>
+    </div>
+
+    <div class="serves-grid">
+
+      <article class="serve-card">
+        <div class="serve-gold" aria-hidden="true"></div>
+        <h3 class="serve-title">Immigrant Communities</h3>
+        <p class="serve-body">
+          First, second, and third generation families navigating wealth-building in a new
+          country — protecting what they have built and creating a foundation for the
+          generations that follow.
+        </p>
+      </article>
+
+      <article class="serve-card">
+        <div class="serve-gold" aria-hidden="true"></div>
+        <h3 class="serve-title">Small Business Owners</h3>
+        <p class="serve-body">
+          Solo practitioners, creatives, consultants, and family enterprises — your business
+          is your legacy. Thoughtful planning ensures it is protected today and transferable tomorrow.
+        </p>
+      </article>
+
+      <article class="serve-card">
+        <div class="serve-gold" aria-hidden="true"></div>
+        <h3 class="serve-title">Young Families</h3>
+        <p class="serve-body">
+          Blended, chosen, LGBTQ+, single-parent, and growing families in all forms —
+          guardianship planning, protection for minor children, and a secure financial future
+          for the people you love most.
+        </p>
+      </article>
+
+      <article class="serve-card">
+        <div class="serve-gold" aria-hidden="true"></div>
+        <h3 class="serve-title">People of Color</h3>
+        <p class="serve-body">
+          Communities historically excluded from estate planning deserve access to the same
+          powerful legal tools — and an attorney who understands their experience, their
+          families, and what is at stake.
+        </p>
+      </article>
+
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════
+       CTA BAND
+  ══════════════════════════════════════════ -->
+  <div class="cta-band fade-in" aria-label="Schedule a consultation">
+    <div>
+      <h2 class="cta-band-title">
+        Ready to build your<br>family's <em>legacy?</em>
+      </h2>
+      <p class="cta-band-sub">
+        Schedule a consultation with Kimberly and take the first step toward clarity,
+        protection, and a plan built around your family's unique story. Video conferencing
+        available to clients across New York and New Jersey.
+      </p>
+    </div>
+    <a href="index.html#contact" class="btn-white">Schedule a Consultation</a>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════ -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-main">
+
+      <div>
+        <div class="footer-logo">
+          <svg class="footer-logo-icon" viewBox="0 0 150 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M71 150 Q70 132 72 120 Q74 110 75 104 Q76 110 78 120 Q80 132 79 150Z" fill="#9b6cd4"/>
+            <path d="M56 150 Q75 146 94 150 L92 157 Q75 153 58 157Z" fill="#8b5cd4"/>
+            <path d="M16 118 Q45 112 75 111 Q105 112 134 118" stroke="#9b6cd4" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M75 104 Q52 102 38 92 Q24 80 28 66 Q32 54 46 52 Q58 50 66 60 Q70 66 75 72 Q80 66 84 60 Q92 50 104 52 Q118 54 122 66 Q126 80 112 92 Q98 102 75 104Z" fill="#7b4cc4"/>
+            <path d="M75 72 Q58 70 46 60 Q36 50 40 38 Q44 28 56 26 Q66 24 72 34 Q74 40 75 46 Q76 40 78 34 Q84 24 94 26 Q106 28 110 38 Q114 50 104 60 Q92 70 75 72Z" fill="#8b5cd4"/>
+            <path d="M75 46 Q64 44 58 34 Q52 24 58 16 Q64 8 75 8 Q86 8 92 16 Q98 24 92 34 Q86 44 75 46Z" fill="#9b6cd4"/>
+            <circle cx="24" cy="118" r="3.5" fill="#d4b87a"/>
+            <line x1="24" y1="121" x2="22" y2="140" stroke="#d4b87a" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="10" y1="140" x2="34" y2="140" stroke="#d4b87a" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="126" cy="118" r="3.5" fill="#d4b87a"/>
+            <line x1="126" y1="121" x2="128" y2="136" stroke="#d4b87a" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="116" y1="136" x2="140" y2="136" stroke="#d4b87a" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="75" cy="114" r="4.5" fill="#d4b87a"/>
+          </svg>
+          <div class="footer-wordmark">
+            <div class="name">Wedderburn</div>
+            <div class="rule"></div>
+            <div class="law">Law</div>
+          </div>
+        </div>
+        <p class="footer-tagline">
+          Inclusive legacy planning for every generation,
+          every family, every individual.<br><br>
+          Licensed in New York &amp; New Jersey.<br>
+          Video conferencing consultations available.
+        </p>
+      </div>
+
+      <div>
+        <p class="footer-col-title">Services</p>
+        <ul class="footer-links">
+          <li><a href="services.html#estate-planning">Estate Planning</a></li>
+          <li><a href="services.html#elder-law">Elder Law</a></li>
+          <li><a href="services.html#small-business">Small Business Planning</a></li>
+          <li><a href="index.html#who-we-serve">Who We Serve</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-col-title">Contact</p>
+        <ul class="footer-links">
+          <li class="prominent"><a href="tel:+12018980287">(201) 898-0287</a></li>
+          <li class="prominent"><a href="mailto:info@wedderburnlaw.com">info@wedderburnlaw.com</a></li>
+          <li style="margin-top:4px"><a href="index.html#contact">Schedule a Consultation →</a></li>
+        </ul>
+        <address class="footer-address">
+          576 Central Avenue, Third Floor<br>
+          East Orange, NJ 07018
+        </address>
+      </div>
+
+      <div>
+        <p class="footer-col-title">Connect</p>
+        <ul class="footer-links">
+          <li><a href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+          <li><a href="#" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <p class="footer-copy">
+        &copy; 2026 Wedderburn Law LLC. All rights reserved.
+        &nbsp;&middot;&nbsp; Attorney Advertising.
+      </p>
+      <p class="footer-legal">
+        This website is for informational purposes only and does not constitute legal advice.
+        The information on this site is not intended to create, and receipt of it does not
+        constitute, an attorney-client relationship.
+        Wedderburn Law LLC is licensed to practice law in New York and New Jersey.
+      </p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+
+</body>
+</html>

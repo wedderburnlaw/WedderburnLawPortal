@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Dashboard | Wedderburn Law</title>
+  <link rel="icon" type="image/svg+xml" href="../images/favicon.svg" />
+  <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <header class="ad-top">
+    <a class="ad-brand" href="../index.html">Wedderburn <span>Law</span></a>
+    <nav class="ad-tabs" id="tabs" hidden aria-label="Dashboard sections">
+      <button type="button" data-tab="bookings" class="on">Appointments</button>
+      <button type="button" data-tab="types">Meeting types</button>
+      <button type="button" data-tab="settings">Availability &amp; settings</button>
+      <button type="button" data-tab="inquiries">Contact requests</button>
+      <button type="button" data-tab="email">Email log</button>
+      <button type="button" data-tab="activity">Activity</button>
+    </nav>
+    <div class="ad-user" id="user-box" hidden>
+      <span id="user-email"></span>
+      <button type="button" class="ad-link" id="sign-out">Sign out</button>
+    </div>
+  </header>
+
+  <main class="ad-main">
+    <section id="view-signin" class="ad-signin">
+      <h1>Firm dashboard</h1>
+      <p>Sign in with your Wedderburn Law Microsoft account to manage appointments, meeting types and messages.</p>
+      <button type="button" class="btn-primary" id="sign-in">Sign in with Microsoft</button>
+      <p class="ad-msg" id="signin-msg" role="alert"></p>
+    </section>
+
+    <!-- Appointments -->
+    <section id="view-bookings" hidden>
+      <div class="ad-head">
+        <h1>Appointments</h1>
+        <div class="ad-seg" role="group" aria-label="Show">
+          <button type="button" data-when="upcoming" class="on">Upcoming</button>
+          <button type="button" data-when="past">Past</button>
+          <button type="button" data-when="cancelled">Cancelled</button>
+        </div>
+      </div>
+      <div class="ad-stats" id="booking-stats"></div>
+      <div id="bookings-list"></div>
+    </section>
+
+    <!-- Meeting types -->
+    <section id="view-types" hidden>
+      <div class="ad-head">
+        <h1>Meeting types</h1>
+        <div class="ad-actions">
+          <a class="ad-link" href="../book.html" target="_blank" rel="noopener">View scheduling page</a>
+          <button type="button" class="btn-primary" id="new-type">New meeting type</button>
+        </div>
+      </div>
+      <div id="types-list"></div>
+    </section>
+
+    <!-- Meeting type editor -->
+    <section id="view-type" hidden>
+      <div class="ad-head">
+        <h1 id="type-title">New meeting type</h1>
+        <button type="button" class="ad-link" data-go="types">← Back to meeting types</button>
+      </div>
+      <form id="type-form" class="ad-editor" novalidate>
+        <fieldset class="ad-card">
+          <legend>Basics</legend>
+          <div class="ad-form">
+            <label class="wide">Name<input name="name" required maxlength="100" /></label>
+            <label>Link name <small>(the end of the booking link)</small><input name="slug" required maxlength="60" pattern="[a-z0-9-]+" /></label>
+            <label>Length (minutes)
+              <input name="durationMin" type="number" min="5" max="480" step="5" required list="durations" />
+              <datalist id="durations"><option value="15"><option value="30"><option value="45"><option value="60"><option value="90"><option value="120"></datalist>
+            </label>
+            <label class="wide">Description <small>(shown on the booking page)</small><textarea name="description" rows="4" maxlength="2000"></textarea></label>
+            <label>Colour<input name="color" type="color" /></label>
+            <label>Order on the page<input name="sortOrder" type="number" min="0" max="99" /></label>
+            <label class="ad-check"><input type="checkbox" name="active" /> On — people can book it</label>
+            <label class="ad-check"><input type="checkbox" name="hidden" /> Secret — only people with the link can see it</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="ad-card">
+          <legend>Where you meet</legend>
+          <p class="ad-sub">If you add more than one, the client chooses.</p>
+          <div id="loc-list"></div>
+          <button type="button" class="ad-link" id="add-loc">+ Add a location</button>
+        </fieldset>
+
+        <fieldset class="ad-card">
+          <legend>Weekly hours</legend>
+          <p class="ad-sub">New York time. Leave a day unticked to close it. Add more than one time range for breaks (for example 9–12 and 1–5).</p>
+          <div id="week"></div>
+        </fieldset>
+
+        <fieldset class="ad-card">
+          <legend>Date-specific hours</legend>
+          <p class="ad-sub">Change the hours for a single date, or close it. These replace the weekly hours on that date.</p>
+          <div id="overrides"></div>
+          <button type="button" class="ad-link" id="add-override">+ Add a date</button>
+        </fieldset>
+
+        <fieldset class="ad-card">
+          <legend>Limits &amp; buffers</legend>
+          <div class="ad-form three">
+            <label>Buffer before (min)<input name="bufferBeforeMin" type="number" min="0" max="240" step="5" /></label>
+            <label>Buffer after (min)<input name="bufferAfterMin" type="number" min="0" max="240" step="5" /></label>
+            <label>Start times every (min)
+              <select name="incrementMin"><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option><option value="60">60</option></select>
+            </label>
+            <label>Minimum notice (hours)<input name="minNoticeHours" type="number" min="0" max="720" step="1" /></label>
+            <label>Book up to (days ahead)<input name="windowDays" type="number" min="1" max="365" /></label>
+            <label>Most per day <small>(blank = no limit)</small><input name="maxPerDay" type="number" min="1" max="50" /></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="ad-card">
+          <legend>Questions for the client</legend>
+          <p class="ad-sub">Name, email and phone are always asked.</p>
+          <div id="q-list"></div>
+          <button type="button" class="ad-link" id="add-q">+ Add a question</button>
+        </fieldset>
+
+        <fieldset class="ad-card">
+          <legend>Confirmation &amp; reminders</legend>
+          <div class="ad-form">
+            <label class="wide">Extra note in the confirmation email <small>(e.g. what to bring, parking)</small><textarea name="confirmationNote" rows="3" maxlength="1500"></textarea></label>
+          </div>
+          <p class="ad-label">Send reminder emails</p>
+          <div class="ad-checks" id="reminder-checks"></div>
+        </fieldset>
+
+        <p class="ad-msg" id="type-msg" role="alert"></p>
+        <div class="ad-actions ad-sticky">
+          <button type="submit" class="btn-primary">Save meeting type</button>
+          <button type="button" class="ad-link" id="dup-type" hidden>Duplicate</button>
+          <button type="button" class="ad-link danger" id="del-type" hidden>Delete</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Availability & settings -->
+    <section id="view-settings" hidden>
+      <div class="ad-head"><h1>Availability &amp; settings</h1></div>
+      <form id="settings-form" class="ad-editor" novalidate>
+        <fieldset class="ad-card">
+          <legend>Outlook calendar</legend>
+          <p class="ad-sub">When this is on, anything busy on this Outlook calendar blocks booking, and every new appointment is added to it.</p>
+          <div class="ad-form">
+            <label class="ad-check wide"><input type="checkbox" name="outlookSync" /> Check Outlook and add appointments to it</label>
+            <label>Calendar mailbox<input name="calendarUser" type="email" placeholder="kimberly@wedderburnlaw.com" /></label>
+            <label>Your name as host<input name="hostName" maxlength="120" /></label>
+          </div>
+          <div class="ad-actions"><button type="button" class="ad-link" id="test-outlook">Test the Outlook connection</button></div>
+          <p class="ad-msg" id="outlook-msg" role="status"></p>
+        </fieldset>
+        <fieldset class="ad-card">
+          <legend>Days off (all meeting types)</legend>
+          <p class="ad-sub">Holidays and vacation. Nothing can be booked on these dates.</p>
+          <div id="daysoff"></div>
+          <button type="button" class="ad-link" id="add-dayoff">+ Add a day off</button>
+        </fieldset>
+        <fieldset class="ad-card">
+          <legend>Email</legend>
+          <p class="ad-sub">Emails are sent from the address set in Vercel (MAIL_SENDER).</p>
+          <div class="ad-form"><label>Send a test email to<input name="testTo" type="email" /></label></div>
+          <div class="ad-actions"><button type="button" class="ad-link" id="test-email">Send test email</button></div>
+          <p class="ad-msg" id="email-msg" role="status"></p>
+        </fieldset>
+        <p class="ad-msg" id="settings-msg" role="alert"></p>
+        <div class="ad-actions ad-sticky"><button type="submit" class="btn-primary">Save settings</button></div>
+      </form>
+    </section>
+
+    <section id="view-inquiries" hidden>
+      <div class="ad-head"><h1>Contact requests</h1></div>
+      <p class="ad-sub">From the "Request Consultation" form on the home page.</p>
+      <div id="inquiries-table"></div>
+    </section>
+
+    <section id="view-email" hidden>
+      <div class="ad-head"><h1>Email log</h1></div>
+      <p class="ad-sub">Every email the website sent, newest first. A copy of each is also in the sending mailbox's Sent Items.</p>
+      <div id="email-table"></div>
+    </section>
+
+    <section id="view-activity" hidden>
+      <div class="ad-head"><h1>Activity</h1></div>
+      <p class="ad-sub">Who did what, newest first.</p>
+      <div id="activity-table"></div>
+    </section>
+  </main>
+
+  <div class="ad-toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

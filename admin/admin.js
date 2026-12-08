@@ -1,0 +1,657 @@
+// Wedderburn Law — firm dashboard (scheduling).
+// Sign-in: Microsoft (wedderburnlaw.com) through Firebase Authentication.
+// Meeting types and settings are edited directly in Firebase; booking, cancelling and emails
+// go through the website's server so Outlook and email stay in step.
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import {
+  getAuth, OAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut,
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import {
+  getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, serverTimestamp,
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const TZ = 'America/New_York';
+const DAYS = [['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'], ['sat', 'Saturday'], ['sun', 'Sunday']];
+const REMINDERS = [[10080, '1 week before'], [2880, '2 days before'], [1440, '1 day before'], [240, '4 hours before'], [60, '1 hour before'], [15, '15 minutes before']];
+const LOC_KINDS = [['in_person', 'In person'], ['zoom', 'Zoom (your meeting link)'], ['teams', 'Microsoft Teams (link made automatically)'], ['phone_invitee', 'Phone — you call the client'], ['phone_host', 'Phone — client calls you'], ['custom', 'Other']];
+const views = ['signin', 'bookings', 'types', 'type', 'settings', 'inquiries', 'email', 'activity'];
+
+let auth, db, me = null;
+let types = [];          // [{id, ...}]
+let settings = {};
+let editing = null;      // meeting type being edited (object) or null for new
+let when = 'upcoming';
+
+/* ── helpers ── */
+function show(view) {
+  views.forEach((v) => { $(`view-${v}`).hidden = v !== view; });
+  const tab = view === 'type' ? 'types' : view;
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  window.scrollTo(0, 0);
+}
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove('show'), 3800);
+}
+const fmt = (iso, opts) => new Intl.DateTimeFormat('en-US', { timeZone: TZ, ...opts }).format(new Date(iso));
+const dayLabel = (iso) => fmt(iso, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+const timeLabel = (iso) => fmt(iso, { hour: 'numeric', minute: '2-digit' });
+const stamp = (ts) => (ts?.toDate ? ts.toDate().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
+const pill = (label, cls = '') => `<span class="pill-s ${cls}">${esc(label)}</span>`;
+const statusPill = (s) => ({
+  confirmed: pill('Confirmed'), completed: pill('Completed', 'green'), no_show: pill('No-show', 'gold'), cancelled: pill('Cancelled', 'red'),
+  sent: pill('Sent', 'green'), failed: pill('Failed', 'red'), skipped: pill('Skipped', 'grey'), sending: pill('Sending', 'grey'),
+}[s] || pill(s || '—', 'grey'));
+const slugify = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 60);
+const siteBase = () => location.origin;
+const bookLink = (t) => `${siteBase()}/book.html?type=${encodeURIComponent(t.slug)}`;
+async function copy(text, what) {
+  try { await navigator.clipboard.writeText(text); toast(`${what} copied.`); } catch { window.prompt('Copy this link:', text); }
+}
+
+async function api(path, payload) {
+  const token = await auth.currentUser.getIdToken();
+  const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(payload) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  return data;
+}
+const log = (action, details, extra = {}) => addDoc(collection(db, 'activity'), { action, details, by: me, at: serverTimestamp(), ...extra }).catch(() => {});
+
+/* ── start & sign-in ── */
+async function start() {
+  let cfg;
+  try { cfg = await (await fetch('/api/config')).json(); } catch { cfg = {}; }
+  if (!cfg.firebase) {
+    $('signin-msg').textContent = 'The dashboard is not connected to Firebase yet (FIREBASE_WEB_CONFIG is missing in Vercel).';
+    $('sign-in').disabled = true;
+    return;
+  }
+  const app = initializeApp(cfg.firebase);
+  auth = getAuth(app);
+  db = getFirestore(app);
+  const provider = new OAuthProvider('microsoft.com');
+  provider.setCustomParameters({ prompt: 'select_account', ...(cfg.msTenantId ? { tenant: cfg.msTenantId } : {}) });
+
+  $('sign-in').addEventListener('click', async () => {
+    $('signin-msg').textContent = '';
+    try { await signInWithPopup(auth, provider); } catch (err) {
+      if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request') return signInWithRedirect(auth, provider);
+      if (err.code !== 'auth/popup-closed-by-user') $('signin-msg').textContent = `Sign-in failed: ${err.message}`;
+    }
+  });
+  getRedirectResult(auth).catch((err) => { $('signin-msg').textContent = `Sign-in failed: ${err.message}`; });
+  $('sign-out').addEventListener('click', () => signOut(auth));
+
+  onAuthStateChanged(auth, async (user) => {
+    me = null;
+    $('tabs').hidden = true;
+    $('user-box').hidden = true;
+    if (!user) return show('signin');
+    const email = (user.email || '').toLowerCase();
+    let allowed = false;
+    try { allowed = (await getDoc(doc(db, 'admins', email))).exists(); } catch { allowed = false; }
+    if (!allowed) {
+      await signOut(auth);
+      $('signin-msg').textContent = `${email || 'This account'} is not on the dashboard's admin list. Add it in Firebase (admins collection) first.`;
+      return show('signin');
+    }
+    me = email;
+    $('user-email').textContent = email;
+    $('tabs').hidden = false;
+    $('user-box').hidden = false;
+    await loadCommon();
+    loadBookings();
+  });
+}
+
+async function loadCommon() {
+  const [tSnap, sSnap] = await Promise.all([getDocs(collection(db, 'meetingTypes')), getDoc(doc(db, 'settings', 'scheduling'))]);
+  types = tSnap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || a.name.localeCompare(b.name));
+  settings = { outlookSync: false, calendarUser: me, hostName: '', daysOff: [], ...(sSnap.exists() ? sSnap.data() : {}) };
+}
+
+/* ── Appointments ── */
+async function loadBookings() {
+  show('bookings');
+  $('bookings-list').innerHTML = '<p class="ad-sub">Loading…</p>';
+  const nowIso = new Date().toISOString();
+  let q;
+  if (when === 'upcoming') q = query(collection(db, 'bookings'), where('start', '>=', nowIso), orderBy('start'), limit(300));
+  else q = query(collection(db, 'bookings'), where('start', '<', when === 'past' ? nowIso : '9999'), orderBy('start', 'desc'), limit(300));
+  const snap = await getDocs(q);
+  let rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  if (when === 'cancelled') rows = rows.filter((b) => b.status === 'cancelled');
+  else rows = rows.filter((b) => b.status !== 'cancelled');
+
+  // Stats for upcoming
+  if (when === 'upcoming') {
+    const wk = Date.now() + 7 * 864e5;
+    const today = fmt(nowIso, { year: 'numeric', month: '2-digit', day: '2-digit' });
+    const stat = (n, l) => `<div class="ad-stat"><div class="n">${n}</div><div class="l">${esc(l)}</div></div>`;
+    $('booking-stats').innerHTML = stat(rows.filter((b) => fmt(b.start, { year: 'numeric', month: '2-digit', day: '2-digit' }) === today).length, 'today')
+      + stat(rows.filter((b) => Date.parse(b.start) < wk).length, 'next 7 days') + stat(rows.length, 'upcoming in total');
+  } else $('booking-stats').innerHTML = '';
+
+  const warn = [];
+  if (!types.length) warn.push('<div class="ad-note">You have no meeting types yet. Go to <strong>Meeting types</strong> to add yours.</div>');
+  if (!settings.outlookSync) warn.push('<div class="ad-note">Outlook checking is <strong>off</strong>: only appointments made here block times. Turn it on in <strong>Availability &amp; settings</strong> once Microsoft is set up.</div>');
+  const failed = rows.filter((b) => b.outlookError);
+  if (failed.length) warn.push(`<div class="ad-warn">${failed.length} appointment(s) could not be added to Outlook. Open them for details.</div>`);
+
+  if (!rows.length) { $('bookings-list').innerHTML = warn.join('') + '<div class="ad-empty">Nothing here.</div>'; return; }
+  let html = warn.join('');
+  let lastDay = '';
+  for (const b of rows) {
+    const d = dayLabel(b.start);
+    if (d !== lastDay) { html += `<p class="ad-day">${esc(d)}</p>`; lastDay = d; }
+    const color = types.find((t) => t.id === b.typeId)?.color || '#5c2d91';
+    const answers = Object.entries(b.answersLabeled || {}).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+    const rem = Object.entries(b.remindersSent || {}).map(([k, v]) => `${k.replace('m', '')} min: ${v.status}`).join(', ');
+    const future = Date.parse(b.start) > Date.now();
+    html += `<article class="ad-appt ${b.status === 'cancelled' ? 'cancelled' : ''}" style="border-left-color:${esc(color)}">
+      <div class="t">${esc(timeLabel(b.start))}<small>${b.durationMin} min</small></div>
+      <div>
+        <div class="who">${esc(b.invitee?.name)}</div>
+        <div class="line">${esc(b.typeName)} · ${statusPill(b.status)}</div>
+        <div class="line">${esc(b.locationText)}</div>
+        <details>
+          <summary>Details</summary>
+          <dl>
+            <dt>Email</dt><dd><a href="mailto:${esc(b.invitee?.email)}">${esc(b.invitee?.email)}</a></dd>
+            <dt>Phone</dt><dd>${esc(b.invitee?.phone || '—')}</dd>
+            <dt>Their time zone</dt><dd>${esc(b.invitee?.timezone || '')}</dd>
+            ${answers}
+            <dt>Booked</dt><dd>${esc(stamp(b.createdAt))}</dd>
+            <dt>Confirmation</dt><dd>${statusPill(b.confirmation || 'sending')}</dd>
+            <dt>Reminders</dt><dd>${esc(rem || 'not yet')}</dd>
+            ${(b.history || []).length ? `<dt>Moved</dt><dd>${(b.history || []).map((h) => esc(`${dayLabel(h.from)} ${timeLabel(h.from)} → ${timeLabel(h.to)}`)).join('<br>')}</dd>` : ''}
+            ${b.cancelReason ? `<dt>Cancel reason</dt><dd>${esc(b.cancelReason)}</dd>` : ''}
+            ${b.outlookError ? `<dt>Outlook</dt><dd style="color:#9b2c2c">${esc(b.outlookError)}</dd>` : ''}
+          </dl>
+          ${b.status !== 'cancelled' ? `<label class="ad-sub" style="display:block;margin-top:10px">Private notes<textarea data-notes="${b.id}">${esc(b.hostNotes || '')}</textarea></label>` : ''}
+        </details>
+      </div>
+      <div class="side">
+        ${b.status === 'cancelled' ? '' : `
+          ${b.joinUrl ? `<a class="ad-link" href="${esc(b.joinUrl)}" target="_blank" rel="noopener">Join link</a>` : ''}
+          <button class="ad-link" data-act="link" data-id="${b.id}">Copy reschedule link</button>
+          ${!future && b.status === 'confirmed' ? `<button class="ad-link" data-act="completed" data-id="${b.id}">Mark completed</button><button class="ad-link" data-act="no_show" data-id="${b.id}">Mark no-show</button>` : ''}
+          ${b.status !== 'confirmed' ? `<button class="ad-link" data-act="confirmed" data-id="${b.id}">Undo mark</button>` : ''}
+          ${future ? `<button class="ad-link danger" data-act="cancel" data-id="${b.id}">Cancel</button>` : ''}`}
+      </div></article>`;
+  }
+  $('bookings-list').innerHTML = html;
+  $('bookings-list')._rows = rows;
+}
+
+$('view-bookings').addEventListener('click', async (e) => {
+  const seg = e.target.closest('[data-when]');
+  if (seg) {
+    when = seg.dataset.when;
+    document.querySelectorAll('.ad-seg button').forEach((b) => b.classList.toggle('on', b === seg));
+    return loadBookings().catch((err) => toast(err.message));
+  }
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const b = ($('bookings-list')._rows || []).find((r) => r.id === btn.dataset.id);
+  if (!b) return;
+  const act = btn.dataset.act;
+  try {
+    if (act === 'link') return copy(`${siteBase()}/manage.html?b=${encodeURIComponent(b.id)}&t=${encodeURIComponent(b.token)}`, 'Reschedule link');
+    if (['completed', 'no_show', 'confirmed'].includes(act)) {
+      await updateDoc(doc(db, 'bookings', b.id), { status: act, updatedAt: serverTimestamp(), updatedBy: me });
+      await log(`booking.${act}`, b.invitee?.name, { bookingId: b.id });
+      return loadBookings();
+    }
+    if (act === 'cancel') {
+      if (!window.confirm(`Cancel ${b.invitee?.name}'s ${b.typeName} on ${dayLabel(b.start)} at ${timeLabel(b.start)}?\nIt will also be removed from Outlook.`)) return;
+      const reason = window.prompt('Optional message to the client (for example, why, or to rebook):', '') ?? '';
+      const notify = window.confirm(`Email ${b.invitee?.name} that it is cancelled?`);
+      btn.disabled = true;
+      await api('/api/booking', { action: 'cancel', id: b.id, reason, notify });
+      toast('Appointment cancelled.');
+      return loadBookings();
+    }
+  } catch (err) { toast(`Could not do that: ${err.message}`); btn.disabled = false; }
+});
+$('bookings-list').addEventListener('change', async (e) => {
+  const ta = e.target.closest('textarea[data-notes]');
+  if (!ta) return;
+  try {
+    await updateDoc(doc(db, 'bookings', ta.dataset.notes), { hostNotes: ta.value.slice(0, 3000), updatedAt: serverTimestamp(), updatedBy: me });
+    toast('Notes saved.');
+  } catch (err) { toast(`Could not save notes: ${err.message}`); }
+});
+
+/* ── Meeting types list ── */
+async function loadTypes() {
+  show('types');
+  await loadCommon();
+  if (!types.length) {
+    $('types-list').innerHTML = `<div class="ad-empty"><p>No meeting types yet.</p>
+      <p style="margin-top:10px">Start with your seven Calendly meeting types (names, lengths, days and locations). Their hours start at 9–5 for you to adjust.</p>
+      <p style="margin-top:16px"><button type="button" class="btn-primary" id="seed">Add my Calendly meeting types</button></p></div>`;
+    $('seed').addEventListener('click', async (e) => {
+      e.target.disabled = true;
+      try { const r = await api('/api/admin/tools', { action: 'seed' }); toast(`${r.created} meeting types added.`); loadTypes(); } catch (err) { toast(err.message); e.target.disabled = false; }
+    });
+    return;
+  }
+  const locShort = (t) => [...new Set((t.locations || []).map((l) => ({ in_person: 'In person', zoom: 'Zoom', teams: 'Teams', phone_invitee: 'Phone', phone_host: 'Phone' }[l.kind] || l.label || 'Other')))].join(' or ');
+  const dayShort = (t) => DAYS.filter(([k]) => (t.schedule?.[k] || []).length).map(([, n]) => n.slice(0, 3)).join(', ') || 'No hours set';
+  $('types-list').innerHTML = `<div class="ad-types">${types.map((t) => {
+    const warn = (t.locations || []).some((l) => l.kind === 'zoom' && !l.url) ? '<span class="pill-s red">Add Zoom link</span>' : '';
+    const warn2 = (t.locations || []).some((l) => l.kind === 'in_person' && !l.address) ? '<span class="pill-s red">Add address</span>' : '';
+    return `<article class="ad-type ${t.active === false ? 'off' : ''}" style="border-top-color:${esc(t.color || '#5c2d91')}">
+      <h2>${esc(t.name)}</h2>
+      <div class="line">${t.durationMin} min · ${esc(locShort(t))}</div>
+      <div class="line">${esc(dayShort(t))}</div>
+      <div class="tags">${t.active === false ? pill('Off', 'grey') : pill('On', 'green')}${t.hidden ? pill('Secret link', 'gold') : ''}${warn}${warn2}</div>
+      <div class="row">
+        <button class="ad-link" data-tact="edit" data-id="${t.id}">Edit</button>
+        <button class="ad-link" data-tact="copy" data-id="${t.id}">Copy link</button>
+        <a class="ad-link" href="${esc(bookLink(t))}" target="_blank" rel="noopener">Open</a>
+        <button class="ad-link" data-tact="toggle" data-id="${t.id}">${t.active === false ? 'Turn on' : 'Turn off'}</button>
+      </div></article>`;
+  }).join('')}</div>`;
+}
+$('types-list').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-tact]');
+  if (!b) return;
+  const t = types.find((x) => x.id === b.dataset.id);
+  if (b.dataset.tact === 'edit') return openType(t);
+  if (b.dataset.tact === 'copy') return copy(bookLink(t), 'Booking link');
+  if (b.dataset.tact === 'toggle') {
+    await updateDoc(doc(db, 'meetingTypes', t.id), { active: t.active === false, updatedAt: serverTimestamp(), updatedBy: me });
+    await log('type.toggled', `${t.name}: ${t.active === false ? 'on' : 'off'}`);
+    loadTypes();
+  }
+});
+$('new-type').addEventListener('click', () => openType(null));
+
+/* ── Meeting type editor ── */
+function rangeRow(r = { start: '09:00', end: '17:00' }, withDate = false) {
+  const row = document.createElement('div');
+  row.className = 'ad-range';
+  row.innerHTML = `${withDate ? '' : ''}<input type="time" class="rs" value="${esc(r.start)}" aria-label="From" step="900"> to <input type="time" class="re" value="${esc(r.end)}" aria-label="Until" step="900"> <button type="button" class="ad-x" aria-label="Remove time range">×</button>`;
+  row.querySelector('.ad-x').addEventListener('click', () => { const parent = row.parentElement; row.remove(); parent.dispatchEvent(new Event('ranges-changed')); });
+  return row;
+}
+function weekEditor(schedule) {
+  const box = $('week');
+  box.innerHTML = '';
+  for (const [key, name] of DAYS) {
+    const ranges = schedule?.[key] || [];
+    const row = document.createElement('div');
+    row.className = 'ad-wk';
+    row.dataset.day = key;
+    row.innerHTML = `<label class="dname"><input type="checkbox" ${ranges.length ? 'checked' : ''}> ${name}</label><div class="ad-ranges"></div>`;
+    const list = row.querySelector('.ad-ranges');
+    const cb = row.querySelector('input');
+    const paint = () => {
+      if (!cb.checked) { list.innerHTML = '<div class="ad-closed">Closed</div>'; return; }
+      if (!list.querySelector('.ad-range')) { list.innerHTML = ''; list.append(rangeRow()); }
+      if (!list.querySelector('.add')) {
+        const add = document.createElement('button');
+        add.type = 'button'; add.className = 'ad-link add'; add.textContent = '+ Add time range';
+        add.addEventListener('click', () => add.before(rangeRow({ start: '13:00', end: '17:00' })));
+        list.append(add);
+      }
+    };
+    ranges.forEach((r) => list.append(rangeRow(r)));
+    cb.addEventListener('change', () => { list.innerHTML = ''; paint(); });
+    list.addEventListener('ranges-changed', () => { if (!list.querySelector('.ad-range')) { cb.checked = false; list.innerHTML = ''; paint(); } });
+    paint();
+    box.append(row);
+  }
+}
+function readWeek() {
+  const out = {};
+  for (const row of $('week').querySelectorAll('.ad-wk')) {
+    if (!row.querySelector('.dname input').checked) continue;
+    out[row.dataset.day] = [...row.querySelectorAll('.ad-range')].map((r) => ({ start: r.querySelector('.rs').value, end: r.querySelector('.re').value }));
+  }
+  return out;
+}
+function overrideRow(o = { date: '', intervals: [] }) {
+  const row = document.createElement('div');
+  row.className = 'ad-item';
+  row.innerHTML = `<div class="ad-sublist">
+      <div class="ad-range"><input type="date" class="od" value="${esc(o.date)}" aria-label="Date">
+        <label class="ad-checks"><input type="checkbox" class="oc" ${o.intervals?.length ? '' : 'checked'}> Closed all day</label></div>
+      <div class="ad-ranges"></div></div>
+    <button type="button" class="ad-x" aria-label="Remove date">×</button>`;
+  const list = row.querySelector('.ad-ranges');
+  const oc = row.querySelector('.oc');
+  const paint = () => {
+    list.innerHTML = '';
+    if (oc.checked) return;
+    (o.intervals?.length ? o.intervals : [{ start: '09:00', end: '12:00' }]).forEach((r) => list.append(rangeRow(r)));
+    const add = document.createElement('button');
+    add.type = 'button'; add.className = 'ad-link'; add.textContent = '+ Add time range';
+    add.addEventListener('click', () => add.before(rangeRow({ start: '13:00', end: '17:00' })));
+    list.append(add);
+  };
+  oc.addEventListener('change', () => { o.intervals = []; paint(); });
+  row.querySelector(':scope > .ad-x').addEventListener('click', () => row.remove());
+  paint();
+  return row;
+}
+function readOverrides() {
+  return [...$('overrides').querySelectorAll('.ad-item')].map((r) => ({
+    date: r.querySelector('.od').value,
+    intervals: r.querySelector('.oc').checked ? [] : [...r.querySelectorAll('.ad-range')].filter((x) => x.querySelector('.rs')).map((x) => ({ start: x.querySelector('.rs').value, end: x.querySelector('.re').value })),
+  })).filter((o) => o.date);
+}
+function locRow(l = { kind: 'in_person' }) {
+  const row = document.createElement('div');
+  row.className = 'ad-item';
+  const opts = LOC_KINDS.map(([k, n]) => `<option value="${k}" ${l.kind === k ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  row.innerHTML = `<div class="fields">
+      <label class="wide">Type<select class="lk">${opts}</select></label>
+      <label class="f-label">Name shown<input class="ll" value="${esc(l.label || '')}" placeholder="Wedderburn Law office"></label>
+      <label class="f-address">Address<input class="la" value="${esc(l.address || '')}" placeholder="Street, city, state ZIP"></label>
+      <label class="wide f-url">Zoom meeting link<input class="lu" type="url" value="${esc(l.url || '')}" placeholder="https://zoom.us/j/…"></label>
+      <label class="f-number">Number to call<input class="ln" value="${esc(l.number || '')}" placeholder="(201) 898-0287"></label>
+      <label class="wide f-details">Details sent after booking<input class="lx" value="${esc(l.details || '')}"></label>
+    </div><button type="button" class="ad-x" aria-label="Remove location">×</button>`;
+  const paint = () => {
+    const k = row.querySelector('.lk').value;
+    row.querySelector('.f-label').hidden = !['in_person', 'custom'].includes(k);
+    row.querySelector('.f-address').hidden = k !== 'in_person';
+    row.querySelector('.f-url').hidden = k !== 'zoom';
+    row.querySelector('.f-number').hidden = k !== 'phone_host';
+    row.querySelector('.f-details').hidden = k !== 'custom';
+  };
+  row.querySelector('.lk').addEventListener('change', paint);
+  row.querySelector('.ad-x').addEventListener('click', () => row.remove());
+  paint();
+  return row;
+}
+function readLocs() {
+  return [...$('loc-list').querySelectorAll('.ad-item')].map((r) => {
+    const kind = r.querySelector('.lk').value;
+    const l = { kind };
+    if (['in_person', 'custom'].includes(kind)) l.label = r.querySelector('.ll').value.trim();
+    if (kind === 'in_person') l.address = r.querySelector('.la').value.trim();
+    if (kind === 'zoom') l.url = r.querySelector('.lu').value.trim();
+    if (kind === 'phone_host') l.number = r.querySelector('.ln').value.trim();
+    if (kind === 'custom') l.details = r.querySelector('.lx').value.trim();
+    return l;
+  });
+}
+function qRow(q = { id: '', label: '', type: 'text', required: false, options: [] }) {
+  const row = document.createElement('div');
+  row.className = 'ad-item';
+  row.dataset.qid = q.id || '';
+  row.innerHTML = `<div class="fields">
+      <label class="wide">Question<input class="ql" value="${esc(q.label)}" maxlength="200"></label>
+      <label>Answer type<select class="qt">
+        <option value="text" ${q.type === 'text' ? 'selected' : ''}>One line</option>
+        <option value="textarea" ${q.type === 'textarea' ? 'selected' : ''}>Paragraph</option>
+        <option value="select" ${q.type === 'select' ? 'selected' : ''}>Choose from a list</option></select></label>
+      <label class="ad-checks" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" class="qr" ${q.required ? 'checked' : ''}> Required</label>
+      <label class="wide f-opts">Choices <small>(one per line)</small><textarea class="qo" rows="3">${esc((q.options || []).join('\n'))}</textarea></label>
+    </div><button type="button" class="ad-x" aria-label="Remove question">×</button>`;
+  const paint = () => { row.querySelector('.f-opts').hidden = row.querySelector('.qt').value !== 'select'; };
+  row.querySelector('.qt').addEventListener('change', paint);
+  row.querySelector('.ad-x').addEventListener('click', () => row.remove());
+  paint();
+  return row;
+}
+function readQs() {
+  return [...$('q-list').querySelectorAll('.ad-item')].map((r, i) => {
+    const label = r.querySelector('.ql').value.trim();
+    const type = r.querySelector('.qt').value;
+    return {
+      id: r.dataset.qid || (slugify(label).slice(0, 30) || `q${i + 1}`),
+      label, type, required: r.querySelector('.qr').checked,
+      options: type === 'select' ? r.querySelector('.qo').value.split('\n').map((s) => s.trim()).filter(Boolean) : [],
+    };
+  }).filter((q) => q.label);
+}
+
+function openType(t) {
+  editing = t;
+  const f = $('type-form');
+  f.reset();
+  $('type-msg').textContent = '';
+  $('type-title').textContent = t ? `Edit: ${t.name}` : 'New meeting type';
+  const v = t || { durationMin: 30, color: '#5c2d91', active: true, hidden: false, bufferBeforeMin: 0, bufferAfterMin: 15, incrementMin: 30, minNoticeMin: 1440, windowDays: 60, reminders: [1440, 60], sortOrder: types.length, locations: [{ kind: 'zoom', url: '' }], schedule: Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri'].map((d) => [d, [{ start: '09:00', end: '17:00' }]])) };
+  f.elements.name.value = v.name || '';
+  f.elements.slug.value = v.slug || '';
+  f.elements.slug.dataset.touched = t ? '1' : '';
+  f.elements.durationMin.value = v.durationMin;
+  f.elements.description.value = v.description || '';
+  f.elements.color.value = /^#[0-9a-f]{6}$/i.test(v.color || '') ? v.color : '#5c2d91';
+  f.elements.sortOrder.value = v.sortOrder ?? 0;
+  f.elements.active.checked = v.active !== false;
+  f.elements.hidden.checked = Boolean(v.hidden);
+  f.elements.bufferBeforeMin.value = v.bufferBeforeMin ?? 0;
+  f.elements.bufferAfterMin.value = v.bufferAfterMin ?? 0;
+  f.elements.incrementMin.value = String(v.incrementMin ?? 30);
+  f.elements.minNoticeHours.value = Math.round((v.minNoticeMin ?? 240) / 60);
+  f.elements.windowDays.value = v.windowDays ?? 60;
+  f.elements.maxPerDay.value = v.maxPerDay ?? '';
+  f.elements.confirmationNote.value = v.confirmationNote || '';
+
+  $('loc-list').innerHTML = '';
+  (v.locations || []).forEach((l) => $('loc-list').append(locRow(l)));
+  weekEditor(v.schedule || {});
+  $('overrides').innerHTML = '';
+  (v.dateOverrides || []).forEach((o) => $('overrides').append(overrideRow(o)));
+  $('q-list').innerHTML = '';
+  (v.questions || []).forEach((q) => $('q-list').append(qRow(q)));
+  const rem = new Set((v.reminders || []).map(Number));
+  $('reminder-checks').innerHTML = REMINDERS.map(([m, n]) => `<label><input type="checkbox" value="${m}" ${rem.has(m) ? 'checked' : ''}> ${n}</label>`).join('');
+  $('dup-type').hidden = !t;
+  $('del-type').hidden = !t;
+  show('type');
+}
+$('type-form').elements.name.addEventListener('input', (e) => {
+  const s = $('type-form').elements.slug;
+  if (!s.dataset.touched) s.value = slugify(e.target.value);
+});
+$('type-form').elements.slug.addEventListener('input', (e) => { e.target.dataset.touched = '1'; });
+$('add-loc').addEventListener('click', () => $('loc-list').append(locRow({ kind: 'in_person' })));
+$('add-override').addEventListener('click', () => $('overrides').append(overrideRow({ date: '', intervals: [] })));
+$('add-q').addEventListener('click', () => $('q-list').append(qRow()));
+
+$('type-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const msg = $('type-msg');
+  msg.textContent = '';
+  const num = (k, d = 0) => { const x = parseInt(f.elements[k].value, 10); return Number.isFinite(x) ? x : d; };
+  const data = {
+    name: f.elements.name.value.trim(),
+    slug: slugify(f.elements.slug.value),
+    durationMin: num('durationMin', 30),
+    description: f.elements.description.value.trim(),
+    color: f.elements.color.value,
+    sortOrder: num('sortOrder', 0),
+    active: f.elements.active.checked,
+    hidden: f.elements.hidden.checked,
+    locations: readLocs(),
+    schedule: readWeek(),
+    dateOverrides: readOverrides(),
+    bufferBeforeMin: num('bufferBeforeMin'),
+    bufferAfterMin: num('bufferAfterMin'),
+    incrementMin: num('incrementMin', 30),
+    minNoticeMin: num('minNoticeHours', 4) * 60,
+    windowDays: num('windowDays', 60),
+    maxPerDay: f.elements.maxPerDay.value ? num('maxPerDay') : null,
+    questions: readQs(),
+    reminders: [...$('reminder-checks').querySelectorAll('input:checked')].map((i) => Number(i.value)),
+    confirmationNote: f.elements.confirmationNote.value.trim(),
+    updatedAt: serverTimestamp(),
+    updatedBy: me,
+  };
+  const problems = [];
+  if (!data.name) problems.push('Give it a name.');
+  if (!data.slug) problems.push('Give it a link name.');
+  if (types.some((t) => t.slug === data.slug && t.id !== editing?.id)) problems.push('Another meeting type already uses that link name.');
+  if (!data.locations.length) problems.push('Add at least one location.');
+  for (const [day, list] of Object.entries(data.schedule)) for (const r of list) if (!r.start || !r.end || r.end <= r.start) problems.push(`Check the hours on ${DAYS.find(([k]) => k === day)[1]}: the end must be after the start.`);
+  for (const o of data.dateOverrides) for (const r of o.intervals) if (r.end <= r.start) problems.push(`Check the hours on ${o.date}.`);
+  if (data.locations.some((l) => l.kind === 'zoom' && l.url && !/^https:\/\//.test(l.url))) problems.push('The Zoom link should start with https://');
+  if (problems.length) { msg.textContent = problems[0]; return; }
+
+  const btn = f.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    if (editing) {
+      // Full replace (not merge) so removed days, dates and questions really go away.
+      await setDoc(doc(db, 'meetingTypes', editing.id), { ...data, createdAt: editing.createdAt ?? serverTimestamp(), createdBy: editing.createdBy ?? me });
+      await log('type.updated', data.name);
+    } else {
+      await addDoc(collection(db, 'meetingTypes'), { ...data, createdAt: serverTimestamp(), createdBy: me });
+      await log('type.created', data.name);
+    }
+    toast('Meeting type saved.');
+    loadTypes();
+  } catch (err) {
+    msg.textContent = `Could not save: ${err.message}`;
+  } finally {
+    btn.disabled = false;
+  }
+});
+$('dup-type').addEventListener('click', () => {
+  if (!editing) return;
+  const { id, createdAt, createdBy, ...rest } = editing;
+  openType({ ...rest, name: `${editing.name} (copy)`, slug: `${editing.slug}-copy`, active: false });
+  editing = null; // saving creates a new meeting type
+  $('type-title').textContent = 'New meeting type (copy)';
+  $('dup-type').hidden = true;
+  $('del-type').hidden = true;
+});
+$('del-type').addEventListener('click', async () => {
+  if (!editing) return;
+  if (!window.confirm(`Delete "${editing.name}"? Existing appointments stay, but no one can book it any more.\n\nTip: "Turn off" keeps it for later instead.`)) return;
+  await deleteDoc(doc(db, 'meetingTypes', editing.id));
+  await log('type.deleted', editing.name);
+  toast('Deleted.');
+  loadTypes();
+});
+
+/* ── Settings ── */
+function dayOffRow(d = { date: '', note: '' }) {
+  const row = document.createElement('div');
+  row.className = 'ad-range';
+  row.innerHTML = `<input type="date" class="dd" value="${esc(d.date)}" aria-label="Date"><input class="dn" value="${esc(d.note || '')}" placeholder="Note (e.g. Christmas)" aria-label="Note" style="flex:1;min-width:180px;font-size:16px;border:1px solid #c8c4be;padding:10px;min-height:46px"><button type="button" class="ad-x" aria-label="Remove">×</button>`;
+  row.querySelector('.ad-x').addEventListener('click', () => row.remove());
+  return row;
+}
+async function loadSettings() {
+  show('settings');
+  await loadCommon();
+  const f = $('settings-form');
+  f.elements.outlookSync.checked = Boolean(settings.outlookSync);
+  f.elements.calendarUser.value = settings.calendarUser || me;
+  f.elements.hostName.value = settings.hostName || '';
+  f.elements.testTo.value = me;
+  $('daysoff').innerHTML = '';
+  const today = new Date().toISOString().slice(0, 10);
+  (settings.daysOff || []).filter((d) => d.date >= today).sort((a, b) => a.date.localeCompare(b.date)).forEach((d) => $('daysoff').append(dayOffRow(d)));
+  $('outlook-msg').textContent = '';
+  $('email-msg').textContent = '';
+}
+$('add-dayoff').addEventListener('click', () => $('daysoff').append(dayOffRow()));
+$('settings-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const data = {
+    outlookSync: f.elements.outlookSync.checked,
+    calendarUser: f.elements.calendarUser.value.trim().toLowerCase(),
+    hostName: f.elements.hostName.value.trim(),
+    timezone: TZ,
+    daysOff: [...$('daysoff').querySelectorAll('.ad-range')].map((r) => ({ date: r.querySelector('.dd').value, note: r.querySelector('.dn').value.trim() })).filter((d) => d.date),
+    updatedAt: serverTimestamp(), updatedBy: me,
+  };
+  if (data.outlookSync && !data.calendarUser) { $('settings-msg').textContent = 'Enter the calendar mailbox.'; return; }
+  try {
+    await setDoc(doc(db, 'settings', 'scheduling'), data, { merge: true });
+    await log('settings.updated', `Outlook ${data.outlookSync ? 'on' : 'off'}; ${data.daysOff.length} days off`);
+    toast('Settings saved.');
+    $('settings-msg').textContent = '';
+  } catch (err) { $('settings-msg').textContent = `Could not save: ${err.message}`; }
+});
+$('test-outlook').addEventListener('click', async () => {
+  $('outlook-msg').textContent = 'Checking… (save first if you changed the mailbox)';
+  $('outlook-msg').className = 'ad-msg ok';
+  try {
+    const r = await api('/api/admin/tools', { action: 'test-outlook' });
+    $('outlook-msg').textContent = r.message;
+    $('outlook-msg').className = r.ok ? 'ad-msg ok' : 'ad-msg';
+  } catch (err) { $('outlook-msg').textContent = err.message; $('outlook-msg').className = 'ad-msg'; }
+});
+$('test-email').addEventListener('click', async () => {
+  $('email-msg').textContent = 'Sending…';
+  $('email-msg').className = 'ad-msg ok';
+  try {
+    const r = await api('/api/admin/tools', { action: 'test-email', to: $('settings-form').elements.testTo.value.trim() });
+    $('email-msg').textContent = r.message;
+    $('email-msg').className = r.ok ? 'ad-msg ok' : 'ad-msg';
+  } catch (err) { $('email-msg').textContent = err.message; $('email-msg').className = 'ad-msg'; }
+});
+
+/* ── Contact requests, email log, activity ── */
+async function loadInquiries() {
+  show('inquiries');
+  const snap = await getDocs(query(collection(db, 'inquiries'), orderBy('createdAt', 'desc'), limit(200)));
+  const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const labels = { 'estate-planning': 'Estate Planning', 'elder-law': 'Elder Law', 'small-business': 'Small Business', unsure: 'Not sure yet' };
+  const st = { new: 'New', contacted: 'Contacted', booked: 'Consult booked', closed: 'Closed' };
+  $('inquiries-table').innerHTML = rows.length ? `<div class="ad-scroll"><table class="ad-table">
+    <thead><tr><th>Received</th><th>Name</th><th>Contact</th><th>Planning for</th><th>Status</th></tr></thead><tbody>
+    ${rows.map((q) => `<tr><td>${esc(stamp(q.createdAt))}</td><td data-l="Name"><strong>${esc(q.name)}</strong></td>
+      <td data-l="Contact"><a href="mailto:${esc(q.email)}">${esc(q.email)}</a><div class="muted">${esc(q.phone)}</div></td>
+      <td data-l="Planning for">${esc(labels[q.service] || q.service || '—')}</td>
+      <td data-l="Status"><select data-inq="${q.id}" aria-label="Status for ${esc(q.name)}">${Object.entries(st).map(([k, n]) => `<option value="${k}" ${q.status === k ? 'selected' : ''}>${n}</option>`).join('')}</select></td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="ad-empty">No requests yet.</div>';
+}
+$('inquiries-table').addEventListener('change', async (e) => {
+  const s = e.target.closest('select[data-inq]');
+  if (!s) return;
+  try {
+    await updateDoc(doc(db, 'inquiries', s.dataset.inq), { status: s.value, updatedAt: serverTimestamp(), updatedBy: me });
+    await log('inquiry.status', s.value, { inquiryId: s.dataset.inq });
+    toast('Status saved.');
+  } catch (err) { toast(`Could not save: ${err.message}`); }
+});
+async function loadEmailLog() {
+  show('email');
+  const snap = await getDocs(query(collection(db, 'emailLog'), orderBy('sentAt', 'desc'), limit(200)));
+  const rows = snap.docs.map((d) => d.data());
+  $('email-table').innerHTML = rows.length ? `<div class="ad-scroll"><table class="ad-table">
+    <thead><tr><th>When</th><th>To</th><th>Type</th><th>Subject</th><th>Result</th></tr></thead><tbody>
+    ${rows.map((m) => `<tr><td>${esc(stamp(m.sentAt))}</td><td data-l="To">${esc(m.to)}</td><td data-l="Type">${esc(m.type)}</td>
+      <td data-l="Subject">${esc(m.subject)}${m.mode === 'log' ? '<div class="muted">Test mode — not actually sent</div>' : ''}</td>
+      <td data-l="Result">${statusPill(m.status)}${m.error ? `<div class="muted">${esc(m.error)}</div>` : ''}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="ad-empty">No emails sent yet.</div>';
+}
+async function loadActivity() {
+  show('activity');
+  const snap = await getDocs(query(collection(db, 'activity'), orderBy('at', 'desc'), limit(200)));
+  const rows = snap.docs.map((d) => d.data());
+  $('activity-table').innerHTML = rows.length ? `<div class="ad-scroll"><table class="ad-table">
+    <thead><tr><th>When</th><th>Who</th><th>What</th><th>Details</th></tr></thead><tbody>
+    ${rows.map((a) => `<tr><td>${esc(stamp(a.at))}</td><td data-l="Who">${esc(a.by)}</td><td data-l="What">${esc(a.action)}</td><td data-l="Details">${esc(a.details)}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="ad-empty">Nothing yet.</div>';
+}
+
+/* ── navigation ── */
+const loaders = { bookings: loadBookings, types: loadTypes, settings: loadSettings, inquiries: loadInquiries, email: loadEmailLog, activity: loadActivity };
+$('tabs').addEventListener('click', (e) => {
+  const t = e.target.closest('button[data-tab]');
+  if (t) loaders[t.dataset.tab]().catch((err) => toast(`Could not load: ${err.message}`));
+});
+document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => loaders[b.dataset.go]()));
+
+start();

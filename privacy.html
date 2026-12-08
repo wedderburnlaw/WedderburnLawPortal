@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Privacy Policy for Wedderburn Law — how we collect, use, and protect your information." />
+  <meta name="robots" content="noindex" />
+  <title>Privacy Policy | Wedderburn Law</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg" />
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+  <style>
+    .fade-in { opacity: 0; transform: translateY(24px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      background: var(--dark);
+      padding: 80px 48px 64px;
+      border-bottom: 0.5px solid rgba(255,255,255,0.08);
+    }
+    .page-header .eyebrow { color: var(--gold); margin-bottom: 20px; }
+    .page-title {
+      font-family: var(--font-display);
+      font-size: 52px; font-weight: 300; line-height: 1.08;
+      color: #f0edf8;
+    }
+    .page-title em { font-style: italic; color: #c4a8e8; }
+    .page-subtitle {
+      font-size: 14px; font-weight: 300; line-height: 1.8;
+      color: rgba(240,237,248,0.55);
+      max-width: 560px; margin-top: 20px;
+    }
+    .effective-date {
+      font-size: 11px; font-weight: 300;
+      letter-spacing: 0.12em; color: var(--gold);
+      margin-top: 28px;
+    }
+
+    /* ── POLICY BODY ── */
+    .policy-wrap {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 80px 48px;
+      background: var(--white);
+    }
+    .policy-section {
+      margin-bottom: 52px;
+      padding-bottom: 52px;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .policy-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .policy-section h2 {
+      font-family: var(--font-display);
+      font-size: 26px; font-weight: 300;
+      color: var(--text-primary); line-height: 1.2;
+      margin-bottom: 20px;
+    }
+    .policy-section h2 em { font-style: italic; color: var(--purple); }
+    .policy-p {
+      font-size: 15px; font-weight: 300;
+      line-height: 1.9; color: var(--text-body);
+      margin-bottom: 16px;
+    }
+    .policy-p strong { color: var(--text-primary); font-weight: 500; }
+    .policy-p a { color: var(--purple); border-bottom: 0.5px solid var(--purple); }
+    .policy-list {
+      list-style: none; padding: 0; margin: 0 0 20px;
+    }
+    .policy-list li {
+      font-size: 15px; font-weight: 300; line-height: 1.8;
+      color: var(--text-body);
+      padding: 10px 0 10px 20px;
+      border-bottom: 0.5px solid var(--border);
+      position: relative;
+    }
+    .policy-list li:first-child { border-top: 0.5px solid var(--border); }
+    .policy-list li::before {
+      content: '';
+      position: absolute; left: 0; top: 50%;
+      transform: translateY(-50%);
+      width: 6px; height: 6px;
+      background: var(--gold); border-radius: 50%;
+    }
+    .policy-list li strong { color: var(--text-primary); font-weight: 500; }
+    .policy-notice {
+      background: var(--purple-pale, #f0eaf9);
+      border-left: 2px solid var(--purple);
+      padding: 20px 24px;
+      margin: 28px 0;
+    }
+    .policy-notice p {
+      font-size: 14px; font-weight: 300;
+      line-height: 1.8; color: var(--text-body);
+      margin: 0;
+    }
+    .policy-notice p strong { color: var(--purple); font-weight: 500; }
+    .contact-block {
+      background: var(--cream);
+      border: 0.5px solid var(--border);
+      padding: 28px 32px;
+      margin-top: 28px;
+    }
+    .contact-block p {
+      font-size: 14px; font-weight: 300;
+      line-height: 1.8; color: var(--text-body);
+      margin-bottom: 8px;
+    }
+    .contact-block p:last-child { margin-bottom: 0; }
+    .contact-block a { color: var(--purple); }
+
+    /* ── CTA BAND ── */
+    .cta-band {
+      background: var(--purple);
+      padding: 64px 48px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 48px; align-items: center;
+    }
+    .cta-band-title {
+      font-family: var(--font-display);
+      font-size: 36px; font-weight: 300;
+      color: var(--white); line-height: 1.15;
+    }
+    .cta-band-title em { font-style: italic; color: var(--gold-light, #e8d5a3); }
+    .cta-band-sub {
+      font-size: 13px; font-weight: 300;
+      color: rgba(255,255,255,0.65);
+      margin-top: 10px; max-width: 440px; line-height: 1.7;
+    }
+    .btn-white {
+      display: inline-block;
+      background: var(--white); color: var(--purple);
+      font-family: var(--font-body); font-size: 12px;
+      font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase;
+      padding: 16px 36px; border: none; white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+    .btn-white:hover { opacity: 0.88; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .page-header { padding: 56px 24px 48px; }
+      .page-title { font-size: 38px; }
+      .policy-wrap { padding: 56px 24px; }
+      .cta-band { grid-template-columns: 1fr; gap: 24px; padding: 56px 24px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════════════════
+       NAVIGATION
+  ══════════════════════════════════════════ -->
+  <nav class="site-nav" role="navigation" aria-label="Main navigation">
+    <a href="index.html" class="nav-logo" aria-label="Wedderburn Law — Home">
+      <svg class="nav-logo-icon" viewBox="0 0 150 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M71 150 Q70 132 72 120 Q74 110 75 104 Q76 110 78 120 Q80 132 79 150Z" fill="#5c2d91"/>
+        <path d="M56 150 Q75 146 94 150 L92 157 Q75 153 58 157Z" fill="#5c2d91"/>
+        <path d="M16 118 Q45 112 75 111 Q105 112 134 118" stroke="#5c2d91" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M75 104 Q52 102 38 92 Q24 80 28 66 Q32 54 46 52 Q58 50 66 60 Q70 66 75 72 Q80 66 84 60 Q92 50 104 52 Q118 54 122 66 Q126 80 112 92 Q98 102 75 104Z" fill="#6b3cb4"/>
+        <path d="M75 72 Q58 70 46 60 Q36 50 40 38 Q44 28 56 26 Q66 24 72 34 Q74 40 75 46 Q76 40 78 34 Q84 24 94 26 Q106 28 110 38 Q114 50 104 60 Q92 70 75 72Z" fill="#7b4cc4"/>
+        <path d="M75 46 Q64 44 58 34 Q52 24 58 16 Q64 8 75 8 Q86 8 92 16 Q98 24 92 34 Q86 44 75 46Z" fill="#8b5cd4"/>
+        <circle cx="24" cy="118" r="3.5" fill="#b09a5e"/>
+        <line x1="24" y1="121" x2="22" y2="140" stroke="#b09a5e" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M10 140 Q22 148 34 140" stroke="#b09a5e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <line x1="10" y1="140" x2="34" y2="140" stroke="#b09a5e" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="126" cy="118" r="3.5" fill="#b09a5e"/>
+        <line x1="126" y1="121" x2="128" y2="136" stroke="#b09a5e" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M116 136 Q128 144 140 136" stroke="#b09a5e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <line x1="116" y1="136" x2="140" y2="136" stroke="#b09a5e" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="75" cy="114" r="4.5" fill="#b09a5e"/>
+      </svg>
+      <div class="nav-wordmark">
+        <div class="name">Wedderburn</div>
+        <div class="rule-row">
+          <div class="rule-line"></div>
+          <div class="law">Law</div>
+        </div>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html#services">Services</a></li>
+      <li><a href="index.html#who-we-serve">Who We Serve</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+    <a href="index.html#contact" class="nav-cta">Schedule a Consultation</a>
+    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+
+  <!-- ══════════════════════════════════════════
+       PAGE HEADER
+  ══════════════════════════════════════════ -->
+  <section class="page-header" aria-label="Privacy Policy header">
+    <p class="eyebrow">Legal</p>
+    <h1 class="page-title">Privacy <em>Policy.</em></h1>
+    <p class="page-subtitle">
+      Wedderburn Law LLC is committed to protecting your privacy and maintaining compliance with applicable attorney advertising rules in New York and New Jersey.
+    </p>
+    <p class="effective-date">Effective Date: May 11, 2026 &nbsp;·&nbsp; Wedderburn Law LLC</p>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════
+       POLICY BODY
+  ══════════════════════════════════════════ -->
+  <main class="policy-wrap fade-in" aria-label="Privacy policy content">
+
+    <div class="policy-notice">
+      <p><strong>Important:</strong> Do not send confidential, time-sensitive, or privileged information through this website — including through contact forms, chat, messaging, or email links — unless and until Wedderburn Law LLC confirms in writing that an attorney-client relationship has been established. Unsolicited information sent before such confirmation may not be treated as confidential.</p>
+    </div>
+
+    <!-- 1. Attorney Advertising -->
+    <div class="policy-section">
+      <h2>1. Attorney Advertising; <em>Legal Compliance</em></h2>
+      <p class="policy-p">
+        <strong>Attorney advertising notice.</strong> This website constitutes attorney advertising under applicable rules.
+        The following notice applies to all pages of this website: <strong>"Attorney Advertising."</strong>
+      </p>
+      <p class="policy-p">
+        <strong>Jurisdiction and purpose.</strong> This website is maintained by Wedderburn Law LLC for informational
+        purposes and constitutes attorney advertising under applicable rules. The content is intended for viewers in
+        <strong>New York</strong> and <strong>New Jersey</strong> and is not a solicitation in any jurisdiction where
+        this website or its content fails to comply with applicable laws, rules, regulations, or ethical requirements.
+      </p>
+    </div>
+
+    <!-- 2. No Legal Advice -->
+    <div class="policy-section">
+      <h2>2. No Legal Advice; <em>No Attorney-Client Relationship</em></h2>
+      <p class="policy-p">
+        The information on this website is general in nature and is not legal advice. Viewing this website, using
+        information from it, or contacting Wedderburn Law LLC through this website, email links, forms, chat,
+        messaging, or any other method does not create an attorney-client relationship.
+      </p>
+      <p class="policy-p">
+        An attorney-client relationship is formed only by a written engagement agreement signed by Wedderburn Law LLC
+        and the client, after any required conflict checks.
+      </p>
+    </div>
+
+    <!-- 3. Accuracy and Warranties -->
+    <div class="policy-section">
+      <h2>3. Accuracy; No Warranties; <em>Limitation Regarding Reliance</em></h2>
+      <p class="policy-p">
+        While Wedderburn Law LLC endeavors to keep website content current, Wedderburn Law LLC makes no representation
+        or warranty regarding the accuracy or completeness of any information on this website. All content is provided
+        "as is," and Wedderburn Law LLC disclaims any implied warranties to the maximum extent permitted by law.
+      </p>
+      <p class="policy-p">
+        Wedderburn Law LLC shall have no liability for errors or omissions in website content or for any business,
+        legal, or other decisions made by any viewer in reliance on such content.
+      </p>
+    </div>
+
+    <!-- 4. Electronic Communications -->
+    <div class="policy-section">
+      <h2>4. Electronic Communications; <em>Confidentiality Warning</em></h2>
+      <div class="policy-notice">
+        <p><strong>Do not send confidential information</strong> through this website — including through contact forms,
+        chat, messaging, or email links — unless and until Wedderburn Law LLC confirms in writing that an attorney-client
+        relationship has been established. Unsolicited information sent before such confirmation may not be treated
+        as confidential.</p>
+      </div>
+      <p class="policy-p">
+        Wedderburn Law LLC will not use website forms, messaging, or email functionality to send unsolicited spam
+        where prohibited by applicable law, and will not use this website to conduct illegal or immoral activities
+        under current applicable law.
+      </p>
+    </div>
+
+    <!-- 5. Unsubscribe -->
+    <div class="policy-section">
+      <h2>5. <em>Unsubscribe Requests</em></h2>
+      <p class="policy-p">
+        If this website permits subscription to newsletters, alerts, or marketing communications, Wedderburn Law LLC
+        will respect recipients' privacy wishes and requests to unsubscribe, and will honor unsubscribe requests
+        within a commercially reasonable time.
+      </p>
+    </div>
+
+    <!-- 6. Privacy -->
+    <div class="policy-section">
+      <h2>6. <em>Privacy</em></h2>
+      <p class="policy-p">
+        Wedderburn Law LLC is committed to protecting your privacy. Information you submit through this website —
+        including your name, email address, and phone number — is used solely to respond to your inquiry and to
+        communicate with you about our services. We do not sell, rent, or share your personal information with
+        third parties for marketing purposes.
+      </p>
+      <p class="policy-p">
+        This website may collect certain information automatically, including your IP address, browser type, and
+        pages visited, to improve the site experience. You may contact us at any time to request access to,
+        correction of, or deletion of your personal information.
+      </p>
+    </div>
+
+    <!-- 7. Contact -->
+    <div class="policy-section">
+      <h2>Questions? <em>Contact Us.</em></h2>
+      <p class="policy-p">If you have any questions about this policy, please contact us:</p>
+      <div class="contact-block">
+        <p><strong>Wedderburn Law LLC</strong></p>
+        <p>576 Central Avenue, Third Floor<br>East Orange, NJ 07018</p>
+        <p><a href="tel:+12018980287">(201) 898-0287</a></p>
+        <p><a href="mailto:info@wedderburnlaw.com">info@wedderburnlaw.com</a></p>
+      </div>
+    </div>
+
+</main>
+
+
+  <!-- ══════════════════════════════════════════
+       CTA BAND
+  ══════════════════════════════════════════ -->
+  <div class="cta-band fade-in" aria-label="Schedule a consultation">
+    <div>
+      <h2 class="cta-band-title">
+        Ready to protect<br>what <em>matters most?</em>
+      </h2>
+      <p class="cta-band-sub">
+        Schedule a consultation with Kimberly. Video conferencing available
+        to clients across New York and New Jersey.
+      </p>
+    </div>
+    <a href="index.html#contact" class="btn-white">Schedule a Consultation</a>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════ -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-main">
+      <div>
+        <div class="footer-logo">
+          <svg class="footer-logo-icon" viewBox="0 0 150 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M71 150 Q70 132 72 120 Q74 110 75 104 Q76 110 78 120 Q80 132 79 150Z" fill="#9b6cd4"/>
+            <path d="M56 150 Q75 146 94 150 L92 157 Q75 153 58 157Z" fill="#8b5cd4"/>
+            <path d="M16 118 Q45 112 75 111 Q105 112 134 118" stroke="#9b6cd4" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M75 104 Q52 102 38 92 Q24 80 28 66 Q32 54 46 52 Q58 50 66 60 Q70 66 75 72 Q80 66 84 60 Q92 50 104 52 Q118 54 122 66 Q126 80 112 92 Q98 102 75 104Z" fill="#7b4cc4"/>
+            <path d="M75 72 Q58 70 46 60 Q36 50 40 38 Q44 28 56 26 Q66 24 72 34 Q74 40 75 46 Q76 40 78 34 Q84 24 94 26 Q106 28 110 38 Q114 50 104 60 Q92 70 75 72Z" fill="#8b5cd4"/>
+            <path d="M75 46 Q64 44 58 34 Q52 24 58 16 Q64 8 75 8 Q86 8 92 16 Q98 24 92 34 Q86 44 75 46Z" fill="#9b6cd4"/>
+            <circle cx="24" cy="118" r="3.5" fill="#d4b87a"/>
+            <line x1="24" y1="121" x2="22" y2="140" stroke="#d4b87a" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="10" y1="140" x2="34" y2="140" stroke="#d4b87a" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="126" cy="118" r="3.5" fill="#d4b87a"/>
+            <line x1="126" y1="121" x2="128" y2="136" stroke="#d4b87a" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="116" y1="136" x2="140" y2="136" stroke="#d4b87a" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="75" cy="114" r="4.5" fill="#d4b87a"/>
+          </svg>
+          <div class="footer-wordmark">
+            <div class="name">Wedderburn</div>
+            <div class="rule"></div>
+            <div class="law">Law</div>
+          </div>
+        </div>
+        <p class="footer-tagline">
+          Inclusive legacy planning for every generation,
+          every family, every individual.<br><br>
+          Licensed in New York &amp; New Jersey.<br>
+          Video conferencing consultations available.
+        </p>
+      </div>
+      <div>
+        <p class="footer-col-title">Services</p>
+        <ul class="footer-links">
+          <li><a href="services.html#estate-planning">Estate Planning</a></li>
+          <li><a href="services.html#elder-law">Elder Law</a></li>
+          <li><a href="services.html#small-business">Small Business Planning</a></li>
+          <li><a href="index.html#who-we-serve">Who We Serve</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-title">Contact</p>
+        <ul class="footer-links">
+          <li class="prominent"><a href="tel:+12018980287">(201) 898-0287</a></li>
+          <li class="prominent"><a href="mailto:info@wedderburnlaw.com">info@wedderburnlaw.com</a></li>
+          <li style="margin-top:4px"><a href="index.html#contact">Schedule a Consultation →</a></li>
+        </ul>
+        <address class="footer-address">
+          576 Central Avenue, Third Floor<br>
+          East Orange, NJ 07018
+        </address>
+      </div>
+      <div>
+        <p class="footer-col-title">Connect</p>
+        <ul class="footer-links">
+          <li><a href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+          <li><a href="#" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">&copy; 2026 Wedderburn Law LLC. All rights reserved.</p>
+      <div class="footer-legal-block">
+        <p class="footer-legal-heading">Attorney Advertising.</p>
+        <p class="footer-legal">
+          This website is maintained by Wedderburn Law for informational purposes and constitutes
+          attorney advertising under applicable rules. The content is intended for viewers in
+          New York and New Jersey and is not a solicitation in any jurisdiction where this website
+          or its content fails to comply with applicable laws, rules, regulations, or ethical requirements.
+        </p>
+        <p class="footer-legal">
+          <strong>No legal advice; no attorney-client relationship.</strong> The information on this
+          website is general in nature and is not legal advice. Viewing this website, using information
+          from it, or contacting Wedderburn Law through this website, email links, forms, chat,
+          messaging, or any other method does not create an attorney-client relationship. An
+          attorney-client relationship is formed only by a written engagement agreement signed by
+          Wedderburn Law and the client, after any required conflict checks.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
