@@ -1,0 +1,70 @@
+openapi: 3.0.0
+info:
+  title: BCOS Sovereign Voice Receptionist & Booking API
+  description: Handles caller business queries, live appointment scheduling, and call forwarding.
+  version: 1.0.0
+servers:
+  - url: https://www.seventy1.net
+paths:
+  /api/dialogflow:
+    post:
+      summary: Execute Voice Action
+      description: Use to query company info or execute a live confirmed booking in the platform database.
+      operationId: bcosVoiceAction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - action
+              properties:
+                action:
+                  type: string
+                  description: Action to take. Use 'book' to schedule an appointment, 'transfer' to forward/transfer the caller to the owner, or 'query' to ask a question.
+                  enum:
+                    - book
+                    - transfer
+                    - query
+                transfer_to:
+                  type: string
+                  description: Optional destination E.164 phone number to forward the call to (e.g. +19717711710 or owner mobile phone).
+                text:
+                  type: string
+                  description: The caller's question or statement when action is query.
+                client_name:
+                  type: string
+                  description: The full name of the client booking the session.
+                client_phone:
+                  type: string
+                  description: The caller's 10-digit mobile phone number to receive the booking SMS confirmation.
+                service:
+                  type: string
+                  description: The requested service (e.g. Studio Recording, Vocal Tracking, Custom Software Consultation).
+                date:
+                  type: string
+                  description: The requested date (e.g. 2026-11-28 or Friday).
+                time:
+                  type: string
+                  description: The requested time (e.g. 2:00 PM).
+      responses:
+        '200':
+          description: Successful response from BCOS engine
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    description: Status of the operation ('confirmed', 'success', 'transfer')
+                  message:
+                    type: string
+                    description: The response text to speak back to the caller.
+                  bookingId:
+                    type: string
+                    description: Unique ID of the created booking record in Firestore.
+                  fulfillmentText:
+                    type: string
+                    description: Telephony speech text.

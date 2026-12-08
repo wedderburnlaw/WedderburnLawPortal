@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Core OS: Master Setup Infographic</title>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-light: #818CF8;
+            --bg: #F8FAFC;
+            --surface: #FFFFFF;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --accent: #F59E0B;
+            --danger: #EF4444;
+            --success: #10B981;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            margin: 0;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        .header h1 {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+        .header p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .card {
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.1);
+            border: 1px solid #E2E8F0;
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 8px;
+            height: 100%;
+            background: var(--primary);
+        }
+        .card.stripe::before { background: #635BFF; }
+        .card.firebase::before { background: #FFCA28; }
+        .card.google::before { background: #4285F4; }
+        .card.ai::before { background: #8B5CF6; }
+        
+        .step-badge {
+            background: var(--primary-light);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        .card h2 {
+            font-size: 2rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .action-box {
+            background: #F1F5F9;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid var(--accent);
+        }
+        .action-box h4 {
+            margin-top: 0;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .code-block {
+            background: #1E293B;
+            color: #E2E8F0;
+            padding: 20px;
+            border-radius: 12px;
+            font-family: monospace;
+            overflow-x: auto;
+            margin: 20px 0;
+            white-space: pre-wrap;
+        }
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: bold;
+            transition: transform 0.2s;
+            margin-top: 10px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .warning {
+            background: #FEF2F2;
+            border-left: 4px solid var(--danger);
+            padding: 15px;
+            border-radius: 8px;
+            color: #991B1B;
+            font-size: 0.9rem;
+        }
+        .emoji {
+            font-size: 2rem;
+        }
+        ol {
+            padding-left: 20px;
+            font-size: 1.1rem;
+        }
+        ol li {
+            margin-bottom: 10px;
+        }
+        .key-badge {
+            display: inline-block;
+            background: #E2E8F0;
+            color: #334155;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            margin-right: 10px;
+            border: 1px solid #CBD5E1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🚀 Master Setup Guide</h1>
+        <p>A comprehensive, foolproof guide to EVERY SINGLE configuration file, API key, and database rule required to power the Business Core OS.</p>
+    </div>
+
+    <!-- ENV FILE MASTER LIST -->
+    <div class="card">
+        <div class="step-badge">STEP 1</div>
+        <h2><span class="emoji">🔑</span> The .env Master Vault</h2>
+        <p>The <code>.env</code> file (located in your main project folder) holds all secret API keys. Without these, your modules will not work.</p>
+        
+        <div class="code-block" style="font-size:0.9rem; line-height: 1.4;">
+# ----------------------------------------------------
+# 📧 1. EMAIL AUTOMATION (Powers: Contact Forms, Booking Receipts, CRM Invoices)
+# ----------------------------------------------------
+EMAIL_USER=your_business_email@gmail.com
+EMAIL_PASS=abcd efgh ijkl mnop
+NOTIFICATION_EMAIL=your_alerts_email@gmail.com
+# Note: If some files use SMTP, mirror them here:
+SMTP_USER=your_business_email@gmail.com
+SMTP_PASS=abcd efgh ijkl mnop
+
+# ----------------------------------------------------
+# 🌐 2. WEBSITE ROUTING (Powers: Email links, Auth redirects)
+# ----------------------------------------------------
+DASHBOARD_URL=https://yourwebsite.com/dashboard
+SITE_DOMAIN=yourwebsite.com
+SITE_NAME="Your Business Name"
+VITE_CONTACT_EMAIL=your_public_email@gmail.com
+
+# ----------------------------------------------------
+# 🤖 3. AI CHATBOTS (Powers: Gemini AI assistants)
+# ----------------------------------------------------
+GEMINI_API_KEY=AIzaSy...your_key_here
+
+# ----------------------------------------------------
+# 💳 4. STRIPE (Powers: Store checkouts, Subscriptions, Refunds)
+# ----------------------------------------------------
+VITE_STRIPE_PUBLISHABLE_KEY=pk_live_...your_key_here
+STRIPE_SECRET_KEY=sk_live_...your_key_here
+STRIPE_WEBHOOK_SECRET=whsec_...your_key_here
+
+# ----------------------------------------------------
+# 🗺️ 5. GOOGLE MAPS (Powers: Delivery Autocomplete, Route mapping)
+# ----------------------------------------------------
+VITE_GOOGLE_MAPS_API_KEY=AIzaSy...your_key_here
+
+# ----------------------------------------------------
+# 📦 6. SHIPPO (Powers: Dynamic Shipping Labels)
+# ----------------------------------------------------
+SHIPPO_API_KEY=shippo_live_...your_key_here
+
+# ----------------------------------------------------
+# 📱 7. FREE SMS GATEWAY (Powers: Automated text alerts, 2-Way Chat, Blasts)
+# ----------------------------------------------------
+SMS_GATEWAY_URL=https://api.sms-gate.app/3rdparty/v1/message
+SMS_GATEWAY_USER=your_username
+SMS_GATEWAY_PASS=your_password
+
+# ----------------------------------------------------
+# 📢 8. SOCIAL MEDIA (Powers: Facebook, Instagram, Twitter X, YouTube)
+# ----------------------------------------------------
+FACEBOOK_ACCESS_TOKEN=your_facebook_page_access_token
+FACEBOOK_PAGE_ID=your_facebook_page_id
+INSTAGRAM_ACCOUNT_ID=your_instagram_business_id
+TWITTER_BEARER_TOKEN=your_twitter_bearer_token
+YOUTUBE_API_KEY=your_youtube_api_key
+        </div>
+
+        <div class="action-box" style="border-left-color: #000; background: #FAFAFA;">
+            <h4><span class="emoji">▲</span> Deploying to Vercel?</h4>
+            <p>If you are deploying your website to <b>Vercel</b>, the <code>.env</code> file on your computer won't go to the cloud. You MUST copy every single one of these variables into your Vercel Dashboard.</p>
+            <ol>
+                <li>Go to your project in <a href="https://vercel.com/dashboard" target="_blank" style="color:#000; font-weight:bold;">Vercel</a>.</li>
+                <li>Click <b>Settings > Environment Variables</b>.</li>
+                <li>Copy and paste the entire list of variables above into the first box, and Vercel will automatically separate them for you. Click <b>Save</b> and then <b>Redeploy</b> your site.</li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- SHIPPO -->
+    <div class="card" style="border-left: 8px solid #00C853;">
+        <div class="step-badge" style="background:#00C853; color:#fff;">STEP 2</div>
+        <h2><span class="emoji">📦</span> Setting Up Shippo</h2>
+        <p>Powers the <b>Fulfillment Dashboard</b> allowing you to dynamically generate shipping labels based on your inventory's package dimensions.</p>
+        
+        <div class="action-box" style="border-left-color: #00C853;">
+            <h4><span class="emoji">🖱️</span> Where to click:</h4>
+            <ol>
+                <li>Go to <a href="https://app.goshippo.com/" target="_blank" style="color:#00C853; font-weight:bold;">Shippo Dashboard</a> and login or create an account.</li>
+                <li>Navigate to <b>Settings</b> > <b>API</b>.</li>
+                <li>Under <b>Live Tokens</b>, click <b>Generate Token</b>.</li>
+                <li>Copy the new token (starts with <code>shippo_live_</code>) and paste it into your <code>.env</code> file (or Vercel) as <span class="key-badge" style="background-color:rgba(0,200,83,0.1); color:#00C853; border-color:#00C853">SHIPPO_API_KEY</span></li>
+            </ol>
+            <p class="warning-box" style="background: rgba(0,200,83,0.1); border-color:#00C853; color:#00662A;">
+                <b>Note:</b> You can generate a Test Token (<code>shippo_test_</code>) to generate sample shipping labels without being charged real postage!
+            </p>
+        </div>
+    </div>
+
+    <!-- STRIPE -->
+    <div class="card stripe">
+        <div class="step-badge" style="background:#635BFF">STEP 3</div>
+        <h2><span class="emoji">💳</span> Setting Up Stripe</h2>
+        <p>Powers the <b>Store Module</b>, <b>Checkout Cart</b>, and <b>Subscriptions</b>.</p>
+        
+        <div class="action-box">
+            <h4><span class="emoji">🖱️</span> Where to click:</h4>
+            <ol>
+                <li>Go to the <a href="https://dashboard.stripe.com/apikeys" target="_blank" style="color:#635BFF; font-weight:bold;">Stripe API Keys Page</a>.</li>
+                <li>Make sure <b>"Test mode"</b> is toggled <b>OFF</b> in the top right.</li>
+                <li>Copy your <b>Publishable key</b> (starts with <code>pk_live_</code>). Paste into <code>.env</code> as <span class="key-badge">VITE_STRIPE_PUBLISHABLE_KEY</span></li>
+                <li>Copy your <b>Secret key</b> (starts with <code>sk_live_</code>). Paste into <code>.env</code> as <span class="key-badge">STRIPE_SECRET_KEY</span></li>
+                <li>Go to the <b>Webhooks</b> tab in Stripe. Add an endpoint pointing to <code>https://yourwebsite.com/api/webhooks/stripe</code>. Copy the <b>Signing secret</b> (starts with <code>whsec_</code>) and paste as <span class="key-badge">STRIPE_WEBHOOK_SECRET</span></li>
+            </ol>
+            <a href="https://dashboard.stripe.com/apikeys" target="_blank" class="btn" style="background:#635BFF">Get Stripe Keys</a>
+        </div>
+
+        <div class="action-box">
+            <h4><span class="emoji">👥</span> Stripe Connect (For Payroll)</h4>
+            <p>To enable the Payroll module for automated employee compensation:</p>
+            <ol>
+                <li>In the Stripe Dashboard, navigate to <b>Connect</b> and click <b>Get started</b>.</li>
+                <li>Complete your <b>Platform Profile</b> (business details, branding) which employees will see.</li>
+                <li>Under <b>Connect settings</b>, ensure <b>Express accounts</b> are enabled.</li>
+                <li>Instruct employees to log into their platform dashboard and click <b>Setup Payouts</b> to complete onboarding.</li>
+                <li>You can now use the <b>Payroll module</b> to automatically transfer funds to their bank accounts!</li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- SQUARE -->
+    <div class="card" style="border-left: 8px solid #000;">
+        <div class="step-badge" style="background:#000; color:#fff;">STEP 2.5</div>
+        <h2><span class="emoji">⬛</span> Setting Up Square POS</h2>
+        <p>Powers the <b>In-Person Sales</b> for the POS module.</p>
+        
+        <div class="action-box" style="border-left-color: #000;">
+            <h4><span class="emoji">📱</span> Where to click:</h4>
+            <ol>
+                <li>Go to the <a href="https://developer.squareup.com/apps" target="_blank" style="color:#000; font-weight:bold;">Square Developer Dashboard</a>.</li>
+                <li>Create an Application and copy the <b>Application ID</b>.</li>
+                <li>Open <code>src/utils/squarePosApi.ts</code> and replace the hardcoded <code>SQUARE_APP_ID</code> with your Application ID.</li>
+                <li>Download the <b>Square POS app</b> on your physical iOS/Android device to enable App-to-App payment handoffs!</li>
+            </ol>
+            <a href="https://developer.squareup.com/apps" target="_blank" class="btn" style="background:#000; color:#fff;">Go to Square Dashboard</a>
+        </div>
+    </div>
+
+    <!-- FIREBASE KEYS -->
+    <div class="card firebase">
+        <div class="step-badge" style="background:#FFCA28; color:#000">STEP 3</div>
+        <h2><span class="emoji">🔥</span> The Firebase Database Keys</h2>
+        <p>Powers the <b>Admin Dashboard</b>, <b>CRM</b>, <b>User Accounts</b>, and <b>Inventory</b>. <br/><b>NOTE:</b> These keys do NOT go in the `.env` file. They go inside <code>src/siteConfig.ts</code>!</p>
+        
+        <div class="action-box">
+            <h4><span class="emoji">🖱️</span> Where to click:</h4>
+            <ol>
+                <li>Go to <a href="https://console.firebase.google.com/" target="_blank" style="color:#F57C00; font-weight:bold;">Firebase Console</a> and open your project.</li>
+                <li>Click the <b>Gear Icon ⚙️ > Project Settings</b>.</li>
+                <li>Scroll down to "Your apps". If you don't have a Web App, click the `</>` icon to add one.</li>
+                <li>Copy the `firebaseConfig` object (apiKey, authDomain, etc).</li>
+                <li>Open <code>src/siteConfig.ts</code> in your code editor. Scroll down to the <code>firebase: { ... }</code> section and paste your exact values in!</li>
+            </ol>
+            <a href="https://console.firebase.google.com/" target="_blank" class="btn" style="background:#F57C00">Go to Firebase Settings</a>
+        </div>
+        
+        <div class="code-block">
+  // Example of what src/siteConfig.ts looks like:
+  firebase: {
+    apiKey: "AIzaSy...",
+    authDomain: "your-app.firebaseapp.com",
+    projectId: "your-app",
+    storageBucket: "your-app.firebasestorage.app",
+    messagingSenderId: "123456789",
+    appId: "1:1234:web:abcd",
+    measurementId: "G-12345",
+  },
+        </div>
+    </div>
+
+    <!-- FIREBASE RULES -->
+    <div class="card firebase">
+        <div class="step-badge" style="background:#EF4444; color:#fff">STEP 4</div>
+        <h2><span class="emoji">🛡️</span> Firebase Security Rules</h2>
+        <p>If you don't add these rules, anyone can read or edit your private business data. You MUST paste these into Firebase.</p>
+        
+        <div class="action-box">
+            <h4><span class="emoji">🖱️</span> Where to paste:</h4>
+            <ol>
+                <li>In Firebase, go to <b>Firestore Database</b> on the left menu.</li>
+                <li>Click the <b>Rules</b> tab.</li>
+                <li>Delete everything and paste the code below. Click <b>Publish</b>.</li>
+                <li>Next, go to <b>Storage</b> on the left menu, click <b>Rules</b>, and paste the Storage rules below.</li>
+            </ol>
+        </div>
+
+        <h4>FIRESTORE DATABASE RULES:</h4>
+        <div class="code-block" style="font-size:0.8rem; overflow-y: scroll; max-height: 400px;">
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper Functions
+    function getRole() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.token.email.lower())).data.role;
+    }
+    function isOwner() { return request.auth != null && getRole() == 'owner'; }
+    function isAdmin() { return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower())); }
+
+    // PUBLIC READ (Needed for store to display products)
+    match /products/{product} { allow read: if true; allow write: if isAdmin(); }
+    match /settings/{setting} { allow read: if true; allow write: if isAdmin(); }
+    match /blog/{post} { allow read: if true; allow write: if isAdmin(); }
+    match /coupons/{coupon} { allow read: if true; allow write: if isAdmin(); }
+
+    // PRIVATE DATA (Only authenticated admins/owners)
+    match /admins/{admin} {
+      allow read, write: if isOwner();
+      allow read: if request.auth.token.email.lower() == admin;
+    }
+    match /pos_orders/{order} { allow read, write: if isAdmin(); }
+    match /crm_customers/{customer} { allow read, write: if isAdmin(); }
+    match /invoices/{invoice} { allow read, write: if isAdmin(); }
+    match /payroll/{payroll} { allow read, write: if isAdmin(); }
+    match /time_entries/{entry} { 
+      allow read: if isAdmin(); 
+      allow write: if isAdmin(); // (Drivers can write their own in advanced setups)
+    }
+    match /events/{event} { allow read: if true; allow write: if isAdmin(); }
+    match /deliveries/{delivery} { allow read, write: if isAdmin(); }
+    
+    // Default Deny
+    match /{document=**} { allow read, write: if false; }
+  }
+}
+        </div>
+
+        <h4>STORAGE RULES (For uploading images):</h4>
+        <div class="code-block" style="font-size:0.8rem;">
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      // Anyone can view product images, but only admins can upload/delete
+      allow read: if true;
+      allow write: if request.auth != null; 
+    }
+  }
+}
+        </div>
+
+        <div class="action-box" style="border-left-color: #8B5CF6; background: #F5F3FF;">
+            <h4><span class="emoji">⚙️</span> The Backend Service Account (CRITICAL)</h4>
+            <p>Your backend API (like Stripe webhooks and Calendar syncing) needs special permissions to bypass the security rules. You must give it a Service Account Key.</p>
+            <ol>
+                <li>In Firebase, click the <b>Gear Icon ⚙️ > Project Settings</b>.</li>
+                <li>Go to the <b>Service accounts</b> tab.</li>
+                <li>Click the blue <b>"Generate new private key"</b> button. This will download a <code>.json</code> file to your computer.</li>
+                <li>Rename that downloaded file to EXACTLY: <code>firebase-service-account.json</code></li>
+                <li>Drag and drop that file into your project's <code>api/</code> folder.</li>
+                <li><b>Vercel Note:</b> When deploying to Vercel, this file MUST be committed and uploaded with your code so Vercel can read it!</li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- EMAIL / GOOGLE -->
+    <div class="card google">
+        <div class="step-badge" style="background:#4285F4">STEP 5</div>
+        <h2><span class="emoji">📧</span> Automated Emails & Google Maps</h2>
+        
+        <div class="action-box">
+            <h4><span class="emoji">✉️</span> Email Setup (App Passwords)</h4>
+            <p>Powers the <b>Contact Forms</b> and <b>Order Receipts</b>.</p>
+            <ol>
+                <li>Go to <a href="https://myaccount.google.com/security" target="_blank" style="color:#4285F4; font-weight:bold;">myaccount.google.com/security</a>.</li>
+                <li>Turn on <b>2-Step Verification</b>.</li>
+                <li>Search for <b>"App passwords"</b>. Generate one and paste the 16-letter code into your <code>.env</code> file under <span class="key-badge">EMAIL_PASS</span> and <span class="key-badge">SMTP_PASS</span>.</li>
+            </ol>
+        </div>
+
+        <div class="action-box">
+            <h4><span class="emoji">🗺️</span> Google Maps Setup</h4>
+            <p>Powers the <b>Delivery Autocomplete</b> in the Store.</p>
+            <ol>
+                <li>Go to <a href="https://console.cloud.google.com/" target="_blank" style="color:#4285F4; font-weight:bold;">Google Cloud Console</a>. Create a Project.</li>
+                <li>Enable <b>Places API</b> and <b>Maps JavaScript API</b>.</li>
+                <li>Generate an API Key and paste into <code>.env</code> as <span class="key-badge">VITE_GOOGLE_MAPS_API_KEY</span>.</li>
+            </ol>
+        </div>
+        
+        <div class="action-box" style="border-left-color: #8B5CF6;">
+            <h4><span class="emoji">🤖</span> Gemini AI Setup</h4>
+            <p>Powers any <b>AI Chatbots</b> in the Dashboard.</p>
+            <ol>
+                <li>Go to <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:#8B5CF6; font-weight:bold;">Google AI Studio</a>.</li>
+                <li>Click <b>Create API Key</b>. Paste it into <code>.env</code> as <span class="key-badge">GEMINI_API_KEY</span>.</li>
+            </ol>
+        </div>
+        
+        <div class="action-box" style="border-left-color: #0F9D58;">
+            <h4><span class="emoji">💬</span> Google Chat Integration (Live Chat &amp; Operational Alerts)</h4>
+            <p>Powers real-time alerts when visitors start a <b>Live Website Chat</b>, submit a <b>Contact Form</b>, book an <b>Appointment</b>, or complete an <b>Order</b>.</p>
+            
+            <div style="background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 14px; margin-top: 12px;">
+                <h5 style="margin: 0 0 8px 0; color: #0F9D58; font-size: 1rem; display: flex; align-items: center; gap: 6px;">
+                    <span>⚡ Option A: Space Incoming Webhook</span>
+                    <span style="font-size: 0.75rem; background: #DCFCE7; color: #166534; padding: 2px 8px; border-radius: 12px; font-weight: bold;">RECOMMENDED • 60 SECONDS</span>
+                </h5>
+                <p style="margin: 0 0 8px 0; font-size: 0.9rem; color: #475569;">Fastest and easiest setup with zero Google Cloud console configuration. Delivers instant alerts to a shared Google Chat Space for you and your staff.</p>
+                <ol style="margin: 0; padding-left: 20px; font-size: 0.9rem; color: #334155;">
+                    <li>Open <a href="https://chat.google.com" target="_blank" style="color:#0F9D58; font-weight:bold;">Google Chat</a> (or the Chat tab in Gmail).</li>
+                    <li>Create a new Space or open an existing one (e.g. <b>#website-alerts</b>, <b>#leads</b>, or <b>#general</b>).</li>
+                    <li>Click the <b>Space name dropdown</b> at the top and select <b>Apps &amp; integrations</b>.</li>
+                    <li>Click <b>Add webhooks</b> (or "Manage webhooks").</li>
+                    <li>Enter a name like <b>Website Alerts Bot</b> and click <b>Save</b>.</li>
+                    <li>Click the <b>Copy</b> button next to the generated Webhook URL.</li>
+                    <li>Add it to Vercel (or your <code>.env</code> file) as <span class="key-badge">GOOGLE_CHAT_WEBHOOK_URL</span>, then click <b>Redeploy</b> in Vercel.</li>
+                </ol>
+            </div>
+
+            <div style="background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 14px; margin-top: 14px;">
+                <h5 style="margin: 0 0 8px 0; color: #475569; font-size: 1rem;">
+                    <span>🤖 Option B: Google Chat API Bot (For 1:1 Direct Messages)</span>
+                </h5>
+                <p style="margin: 0 0 8px 0; font-size: 0.9rem; color: #475569;">Sends automated private 1:1 direct messages to specific staff member inboxes instead of a shared Space.</p>
+                <ol style="margin: 0; padding-left: 20px; font-size: 0.9rem; color: #334155;">
+                    <li>In <a href="https://console.cloud.google.com/" target="_blank" style="color:#4285F4; font-weight:bold;">Google Cloud Console</a>, select your project and enable the <b>Google Chat API</b>.</li>
+                    <li>In the Chat API menu, click <b>Configuration</b>:
+                        <ul style="margin: 4px 0; padding-left: 18px;">
+                            <li>Set <b>App Name</b> to <code>Website Chat Notifier</code>.</li>
+                            <li>Under <b>Functionality</b>, check <b>Receive 1:1 messages</b>.</li>
+                            <li>Under <b>Visibility</b>, add the email addresses of staff who should receive alerts.</li>
+                        </ul>
+                    </li>
+                    <li>Click <b>Save</b>. Your existing Firebase service account (<code>api/firebase-service-account.json</code>) automatically authenticates the bot.</li>
+                    <li>Each staff member must open Google Chat, search for <b>Website Chat Notifier</b>, and send a message (e.g. "Hi") to activate their 1:1 notifications.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <!-- SMS GATEWAY -->
+    <div class="card google">
+        <div class="step-badge" style="background:#059669">STEP 6</div>
+        <h2><span class="emoji">📱</span> Free Android SMS Gateway (Optional)</h2>
+        
+        <div class="action-box">
+            <h4><span class="emoji">🤖</span> Turn a spare Android phone into a Twilio alternative</h4>
+            <p>Powers the <b>Automated SMS Text Messages</b>, <b>Two-way SMS Live Chat</b>, and <b>Advanced SMS Marketing Blasts</b> (including Auto Webhook Unsubscribe).</p>
+            <ol>
+                <li>Get a spare Android phone with an active SMS plan.</li>
+                <li>Go to the <a href="https://github.com/capcom6/android-sms-gateway/releases" target="_blank" style="color:#059669; font-weight:bold;">capcom6/android-sms-gateway GitHub Releases</a> page and download the latest <code>.apk</code> file to the phone.</li>
+                <li>Install the app and open it. Grant it permission to send SMS messages.</li>
+                <li>In the app, ensure <b>"Cloud server"</b> is turned <b>ON</b>.</li>
+                <li>The app will display a <i>Username</i> and <i>Password</i>.</li>
+                <li>Copy those credentials and add them to Vercel (or your <code>.env</code> file) as <span class="key-badge">SMS_GATEWAY_USER</span> and <span class="key-badge">SMS_GATEWAY_PASS</span>.</li>
+                <li>Set <span class="key-badge">SMS_GATEWAY_URL</span> to <code>https://api.sms-gate.app/3rdparty/v1/message</code>.</li>
+            </ol>
+            <br>
+            <h4><span class="emoji">🔌</span> SMS Webhooks (Automated Unsubscribes)</h4>
+            <p>To automatically remove customers who text "STOP" from marketing blasts, you must register a Webhook.</p>
+            <ol>
+                <li>The SMSGate app does not have a manual UI for webhooks, so you must use the provided script.</li>
+                <li>Ensure your Android phone is connected to the <b>exact same WiFi network</b> as your computer.</li>
+                <li>In your project folder on your computer, run <code>register-webhook.bat</code>.</li>
+                <li>It will ask for your phone's <b>Local IP Address</b> (e.g. <code>192.168.1.151</code>).</li>
+                <li>It will also ask for your <b>Local Password</b>. To find this, go to <b>Settings &gt; Local Server Settings</b> in the app to find your local Username and Password (e.g. <code>sms</code> / <code>SIn4534z</code>).</li>
+                <li>Once it says <code>201 Created</code>, your webhook is permanently registered!</li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- SOCIAL MEDIA API KEYS -->
+    <div class="card ai">
+        <div class="step-badge" style="background:#8B5CF6">STEP 7</div>
+        <h2><span class="emoji">📢</span> Social Media API Keys (Facebook, Instagram, Twitter X, YouTube)</h2>
+        
+        <div class="action-box">
+            <h4><span class="emoji">🔑</span> Secure Server Environment Credentials</h4>
+            <p>Powers the <b>Social Media Management Module</b> for publishing and scheduling content across channels directly from your admin dashboard. API keys are safely kept on your server.</p>
+            <ul>
+                <li><span class="key-badge">FACEBOOK_ACCESS_TOKEN</span> &amp; <span class="key-badge">FACEBOOK_PAGE_ID</span>: Long-lived Page Access Token from <a href="https://developers.facebook.com" target="_blank" style="color:var(--primary)">developers.facebook.com</a>.</li>
+                <li><span class="key-badge">INSTAGRAM_ACCOUNT_ID</span>: Instagram Business Account ID from Facebook Developer App.</li>
+                <li><span class="key-badge">TWITTER_BEARER_TOKEN</span>: Bearer Token from <a href="https://developer.x.com" target="_blank" style="color:var(--primary)">developer.x.com</a> Developer Portal.</li>
+                <li><span class="key-badge">YOUTUBE_API_KEY</span>: YouTube Data API v3 key from Google Cloud Console.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div style="text-align:center; padding: 40px;">
+        <h1 style="font-size:4rem; margin:0;">🎉</h1>
+        <h2 style="color:var(--success)">SYSTEM FULLY ARMED!</h2>
+        <p style="font-size:1.2rem; color:var(--text-muted)">You have successfully mapped every single key to its module. Your system is ready to launch.</p>
+    </div>
+</div>
+
+</body>
+</html>

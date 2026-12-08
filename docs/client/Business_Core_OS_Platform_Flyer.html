@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Core OS Platform Flyer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #000000;
+            --text-dark: #000000;
+            --text-light: #222222;
+            --border: #000000;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text-dark);
+            line-height: 1.2;
+            margin: 0;
+            padding: 0;
+            background: #fff;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 10px 15px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            border-bottom: 3px solid var(--border);
+            padding-bottom: 8px;
+        }
+
+        .header-top img.selfie {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border);
+            filter: grayscale(100%);
+        }
+
+        .qr-container {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        img.qr {
+            width: 60px;
+            height: 60px;
+            border: 2px solid var(--border);
+            padding: 2px;
+            margin-bottom: 3px;
+        }
+
+        .qr-label {
+            font-size: 9px;
+            font-weight: 900;
+            text-transform: uppercase;
+            background: #000;
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 2px;
+        }
+
+        .header-center { text-align: center; }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 900;
+            margin: 0 0 2px 0;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+            line-height: 1;
+        }
+
+        .subtitle {
+            font-size: 15px;
+            font-weight: 800;
+            margin: 0 0 5px 0;
+            text-transform: uppercase;
+        }
+
+        .one-system-banner {
+            background: #000;
+            color: #fff;
+            text-align: center;
+            padding: 4px;
+            font-size: 14px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            border: 2px solid #000;
+        }
+
+        .intro {
+            font-size: 11px;
+            color: var(--text-dark);
+            text-align: center;
+            margin: 0 0 6px 0;
+            font-weight: 600;
+        }
+
+        .section-title {
+            background: #000;
+            color: #fff;
+            display: inline-block;
+            padding: 2px 8px;
+            font-weight: 900;
+            font-size: 13px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            width: 100%;
+            text-align: center;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 4px;
+            margin-bottom: 6px;
+        }
+
+        .industry-box {
+            background: #fff;
+            padding: 4px 6px;
+            border-radius: 0;
+            border: 2px solid var(--border);
+        }
+
+        .industry-box h3 {
+            font-size: 11px;
+            font-weight: 900;
+            margin: 0 0 2px 0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            border-bottom: 1px dashed #000;
+            padding-bottom: 2px;
+        }
+
+        .industry-box p {
+            font-size: 9px;
+            font-weight: 600;
+            margin: 0;
+            color: #000;
+        }
+
+        .modules-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            justify-content: center;
+            margin-bottom: 6px;
+        }
+
+        .module-tag {
+            border: 1px solid #000;
+            padding: 1px 4px;
+            font-size: 9px;
+            font-weight: 700;
+            border-radius: 4px;
+            background: #f0f0f0;
+        }
+
+        .pricing-section {
+            border: 2px solid #000;
+            padding: 6px;
+            text-align: center;
+            background: #fff;
+            margin-bottom: 6px;
+        }
+
+        .pricing-section h2 { margin: 0 0 2px 0; font-size: 16px; font-weight: 900; text-transform: uppercase; }
+        .pricing-section p { margin: 0 0 4px 0; font-size: 11px; font-weight: 600; }
+        
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            text-align: left;
+        }
+
+        .price-box {
+            border: 2px solid #000;
+            padding: 6px;
+            background: #f9f9f9;
+        }
+
+        .price-box h3 { margin: 0 0 2px 0; font-size: 13px; font-weight: 900; }
+        .price-box .price { font-size: 15px; font-weight: 900; margin: 0 0 2px 0; }
+        .price-box ul { margin: 0; padding-left: 12px; font-size: 10px; font-weight: 600; }
+        .price-box li { margin-bottom: 1px; }
+
+        .footer-cta {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 6px;
+            border-top: 2px solid #000;
+            padding-top: 6px;
+        }
+
+        .footer-cta .qr {
+            width: 50px;
+            height: 50px;
+        }
+
+        .footer-tag {
+            background: #000;
+            color: #fff;
+            display: inline-block;
+            padding: 4px 8px;
+            font-weight: 900;
+            font-size: 12px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        @media print {
+            body, html { padding: 0; margin: 0; height: 100%; overflow: hidden; box-sizing: border-box; }
+            .container { 
+                max-width: 100%; 
+                padding: 0; 
+                margin: 0; 
+                height: 100vh; 
+                overflow: hidden; 
+                display: flex; 
+                flex-direction: column; 
+                justify-content: space-between; 
+            }
+            @page { margin: 0.15in; size: letter; }
+        }
+    
+        .cta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 4px;
+            text-align: left;
+            margin-bottom: 6px;
+        }
+        .cta-grid-item {
+            border: 1px solid #000;
+            padding: 4px;
+            font-size: 9px;
+            font-weight: 600;
+            background: #fff;
+        }
+        .cta-grid-item strong {
+            color: #000;
+            font-weight: 900;
+            display: block;
+            margin-bottom: 1px;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-top">
+        <img src="../../public/images/selfie.png" alt="Profile" class="selfie" onerror="this.src='https://ui-avatars.com/api/?name=Admin&background=000&color=fff&size=200'">
+        <div class="header-center">
+            <h1>Business Core OS</h1>
+            <p class="subtitle">SEVENTY1.NET Digital Architecture</p>
+        </div>
+        <div class="qr-container">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://seventy1.net/card" alt="Scan me" class="qr">
+            <div class="qr-label">DIGITAL CARD</div>
+        </div>
+    </div>
+
+    <div class="one-system-banner">
+        ONE ENGINE. UNLIMITED BUSINESS MODELS.
+    </div>
+
+    <p class="intro">Stop paying monthly fees for a website, Customer Database, and booking tools. You own the foundation. We build a single, unified ecosystem perfectly adapted to your exact workflow.</p>
+
+    <div class="section-title">BUILT FOR YOUR INDUSTRY</div>
+    
+    <div class="grid-3">
+        <div class="industry-box">
+            <h3>🛍 Retail</h3>
+            <p>Point of Sale, Inventory, Barcode scanning, Time clock, Loyalty, Online ordering</p>
+        </div>
+        <div class="industry-box">
+            <h3>🍔 Food & Bev</h3>
+            <p>Direct ordering, Kitchen display, Smart Dispatch, routing, GPS tracking, Driver app</p>
+        </div>
+        <div class="industry-box">
+            <h3>💇 Beauty & Care</h3>
+            <p>Calendar bookings, Deposit collection, Client Customer Database, Reminders</p>
+        </div>
+        <div class="industry-box">
+            <h3>🏥 Healthcare</h3>
+            <p>Patient intake forms, Staff scheduling, Secure records, Invoicing</p>
+        </div>
+        <div class="industry-box">
+            <h3>🚚 Transportation</h3>
+            <p>Route optimization, Driver tracking, Proof of delivery, Fleet dispatch</p>
+        </div>
+        <div class="industry-box">
+            <h3>🏠 Home Services</h3>
+            <p>Estimates, Mobile invoicing, Dispatch, Service histories</p>
+        </div>
+        <div class="industry-box">
+            <h3>🏗 Construction</h3>
+            <p>Project milestones, Document signing, Vendor management, Timesheets</p>
+        </div>
+        <div class="industry-box">
+            <h3>🚗 Automotive</h3>
+            <p>Vehicle histories, Appointment scheduling, Estimates, Parts tracking</p>
+        </div>
+        <div class="industry-box">
+            <h3>🏢 Professional</h3>
+            <p>Consultation bookings, Secure file transfer, Client portal, Retainers</p>
+        </div>
+        <div class="industry-box">
+            <h3>🏋 Fitness</h3>
+            <p>Class scheduling, Memberships, Liability waivers, Check-ins</p>
+        </div>
+        <div class="industry-box">
+            <h3>🎓 Education</h3>
+            <p>Course registrations, Progress tracking, Event ticketing, Alumni Customer Database</p>
+        </div>
+        <div class="industry-box">
+            <h3>💻 Tech / Digital</h3>
+            <p>Support ticketing, Subscriptions, Project management, Software Integrations</p>
+        </div>
+    </div>
+
+    <div class="section-title">ALL MODULES INCLUDED</div>
+    <div class="modules-grid">
+        <div class="module-tag">Point of Sale</div>
+        <div class="module-tag">E-commerce</div>
+        <div class="module-tag">Inventory</div>
+        <div class="module-tag">Universal Timeclock</div>
+        <div class="module-tag">Custom Hourly Wages</div>
+        <div class="module-tag">Stripe Connect Payouts</div>
+        <div class="module-tag">Customer CRM &amp; VIP Roster</div>
+        <div class="module-tag">Google Calendar Sync</div>
+        <div class="module-tag">Event Ticketing</div>
+        <div class="module-tag">Live Chat Widget</div>
+        <div class="module-tag">Custom Forms Builder</div>
+        <div class="module-tag">Multi-Provider Auth</div>
+        <div class="module-tag">AI Assistant (Gemini)</div>
+        <div class="module-tag">WebRTC Video Calling Rooms</div>
+        <div class="module-tag">Digital Contracts &amp; E-Signatures</div>
+        <div class="module-tag">Publishing Blog CMS</div>
+        <div class="module-tag">Sovereign Upstream Engine Sync</div>
+        <div class="module-tag">NFC Smart Business Card</div>
+        <div class="module-tag">Restaurant Digital Menus</div>
+        <div class="module-tag">Square Hardware POS</div>
+        <div class="module-tag">Driver Delivery Fleet</div>
+        <div class="module-tag">Business Analytics</div>
+        <div class="module-tag">Staff Roles (RBAC)</div>
+        <div class="module-tag">Email Marketing Blasts</div>
+        <div class="module-tag">Shippo Fulfillment</div>
+        <div class="module-tag">Dimensional Shipping</div>
+        <div class="module-tag">Two-Way SMS Live Chat</div>
+        <div class="module-tag">Advanced SMS Blasts</div>
+        <div class="module-tag">Door QR Ticket Scanner</div>
+        <div class="module-tag">Invoicing &amp; Estimates</div>
+        <div class="module-tag">Digital Gift Cards</div>
+        <div class="module-tag">Subscriptions &amp; Memberships</div>
+        <div class="module-tag">Promo Codes &amp; Discounts</div>
+        <div class="module-tag">Google Review Gate</div>
+        <div class="module-tag">Social Media Scheduler (FB/IG/X/YT)</div>
+        <div class="module-tag">Interactive Industry Sandbox Demos</div>
+    </div>
+
+    <div class="section-title">WHAT WE REPLACE</div>
+    <div class="cta-grid">
+        <div class="cta-grid-item">
+            <strong>"I run a store"</strong>
+            Replaces Square & Shopify. Unifies your POS and E-commerce.
+        </div>
+        <div class="cta-grid-item">
+            <strong>"I own a restaurant"</strong>
+            Replaces UberEats. Manage your own dispatch and delivery fleet.
+        </div>
+        <div class="cta-grid-item">
+            <strong>"I run a service business"</strong>
+            Replaces Calendly & Mailchimp. Unified booking, CRM, and email marketing.
+        </div>
+        <div class="cta-grid-item">
+            <strong>"I have a workforce"</strong>
+            Replaces Gusto. Automated time-clocks, timesheets, and payroll estimates.
+        </div>
+    </div>
+    
+    <div class="pricing-section">
+        <h2>OWN YOUR SYSTEM. ELIMINATE SUBSCRIPTIONS.</h2>
+        <p>Stop paying monthly fees to ten different companies. Centralize your data.</p>
+        
+        <div class="pricing-grid">
+            <div class="price-box">
+                <h3>The Complete Build</h3>
+                <div class="price">ONE-TIME INVESTMENT</div>
+                <ul>
+                    <li>Consolidate multiple tools into one configurable platform</li>
+                    <li>Full ecosystem setup & deployment</li>
+                    <li>Payment & database integration</li>
+                    <li>1-on-1 Admin training</li>
+                </ul>
+            </div>
+            
+            <div class="price-box" style="border-color:#10b981;">
+                <h3>Maintenance & Care</h3>
+                <div class="price" style="color:#10b981">NO RETAINER REQUIRED</div>
+                <ul>
+                    <li><strong>Pay-As-You-Go:</strong> Flat $50 per website edit or complete overhaul request</li>
+                    <li><strong>Optional Cloud Care:</strong> $150/mo (5 updates/mo + Upstream Engine Sync + Vercel/SSL, or free at owner discretion)</li>
+                    <li><strong>Living Software:</strong> Continuous core upstream updates so your site never rots</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-cta">
+        <div class="footer-tag">SCAN QR TO VIEW<br/>ALL PLATFORM FEATURES</div>
+        <div class="qr-container">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://seventy1.net/platform" alt="Scan for Platform" class="qr">
+            <div class="qr-label">MORE INFO</div>
+        </div>
+    </div>
+    <div style="margin-top: 4px; padding: 4px; font-size: 8px; background-color: #f8f9fa; border: 1px solid #ccc; text-align: center;"><strong>💻 System Recommendations:</strong> We highly urge you to have a dedicated Google Account for your business, and use a dedicated computer and a mobile phone to manage your dashboard and get the entire experience.</div>
+</div>
+</body>
+</html>

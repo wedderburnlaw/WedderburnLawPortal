@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Onboarding Guide: Welcome to Your Business Core OS Platform</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: #111827;
+      --card-border: #1f2937;
+      --accent: #f59e0b;
+      --accent-subtle: rgba(245, 158, 11, 0.12);
+      --success: #10b981;
+      --success-subtle: rgba(16, 185, 129, 0.12);
+      --primary: #3b82f6;
+      --primary-subtle: rgba(59, 130, 246, 0.12);
+      --purple: #8b5cf6;
+      --purple-subtle: rgba(139, 92, 246, 0.12);
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --code-bg: #030712;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      padding: 3rem 1.5rem 6rem;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 2.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .logo-badge {
+      display: inline-block;
+      padding: 0.35rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: var(--accent-subtle);
+      color: var(--accent);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+      margin-bottom: 0.75rem;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 2.5rem 0 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 0.5rem;
+    }
+
+    p { color: #d1d5db; margin-bottom: 1rem; font-size: 1rem; }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 1rem;
+      padding: 1.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .card-success {
+      border-left: 4px solid var(--success);
+      background: linear-gradient(90deg, var(--success-subtle) 0%, var(--card-bg) 100%);
+    }
+
+    .card-purple {
+      border-left: 4px solid var(--purple);
+      background: linear-gradient(90deg, var(--purple-subtle) 0%, var(--card-bg) 100%);
+    }
+
+    .card-blue {
+      border-left: 4px solid var(--primary);
+      background: linear-gradient(90deg, var(--primary-subtle) 0%, var(--card-bg) 100%);
+    }
+
+    .step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      background: var(--accent);
+      color: #000;
+      font-weight: 800;
+      border-radius: 9999px;
+      font-size: 0.95rem;
+      margin-right: 0.5rem;
+    }
+
+    ul, ol { margin-left: 1.75rem; margin-bottom: 1.25rem; color: #d1d5db; }
+    li { margin-bottom: 0.6rem; }
+
+    code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 0.2rem 0.45rem;
+      border-radius: 0.375rem;
+      color: #fcd34d;
+      border: 1px solid #1f2937;
+      font-size: 0.9em;
+    }
+
+    .highlight {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .action-button {
+      display: inline-block;
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.75rem;
+      text-decoration: none;
+      margin: 0.5rem 0 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+    }
+
+    th, td {
+      border: 1px solid var(--card-border);
+      padding: 0.85rem 1rem;
+      text-align: left;
+    }
+
+    th {
+      background: rgba(17, 24, 39, 0.9);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    td {
+      background: rgba(17, 24, 39, 0.5);
+      color: #d1d5db;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <header>
+      <div class="logo-badge">Official Client Handover Package</div>
+      <h1>Welcome to Your Business Core OS Platform</h1>
+      <p class="subtitle">Complete onboarding instructions for accepting your private GitHub repository, connecting your cloud hosting, and managing your 100% sovereign business system.</p>
+    </header>
+
+    <!-- WELCOME & SOVEREIGNTY GUARANTEE -->
+    <div class="card card-success">
+      <h3 style="color: var(--success); margin-bottom: 0.5rem;">🎉 Congratulations on Your Sovereign Platform!</h3>
+      <p style="margin: 0;">Your custom Business Core OS platform has been configured, staged, and prepared for final delivery. Unlike standard SaaS platforms, <strong>you hold complete sovereign ownership of your application and your data</strong>. There are zero mandatory monthly software licensing fees to operate your website, store, CRM, or point of sale.</p>
+    </div>
+
+    <!-- STEP 1: ACCEPT THE GITHUB REPOSITORY -->
+    <section>
+      <h2><span class="step-number">1</span> Step 1: Accept Your Private GitHub Repository (Takes 30 Seconds)</h2>
+      <p>Your platform's complete codebase is packaged in a secure, private GitHub repository that is being transferred directly to your GitHub account.</p>
+
+      <div class="card">
+        <h4 style="color: #ffffff; margin-bottom: 0.75rem;">How to Accept the Transfer:</h4>
+        <ol>
+          <li>Check the email address associated with your GitHub account for an email from <strong>GitHub</strong> with the subject: <br>
+          <code style="color: #34d399;">"[GitHub] Repository transfer request: [Your-Repo-Name]"</code>.</li>
+          <li>Click the green <strong>"View transfer request"</strong> or <strong>"Accept transfer"</strong> link inside the email.</li>
+          <li>*(Or alternatively)*: Log into GitHub, visit the repository URL provided to you, and click <strong>"Accept"</strong> at the top banner.</li>
+        </ol>
+        <p style="margin-bottom: 0; font-size: 0.9rem; color: #9ca3af;">⏱️ Once you click Accept, the repository moves immediately into your GitHub account in about 5 seconds. All source code, branches, and documentation are now 100% yours.</p>
+      </div>
+    </section>
+
+    <!-- STEP 2: CONNECT CLOUD HOSTING -->
+    <section>
+      <h2><span class="step-number">2</span> Step 2: One-Click Live Hosting (Vercel / Cloudflare)</h2>
+      <p>Your platform is pre-architected for automated continuous deployment. Every time changes are made on GitHub, your live website updates automatically.</p>
+
+      <div class="card card-blue">
+        <h4 style="color: var(--primary); margin-bottom: 0.75rem;">Deploying in 2 Minutes on Vercel:</h4>
+        <ol>
+          <li>Create or log into your free account at <a href="https://vercel.com" target="_blank" style="color: #60a5fa;">vercel.com</a>.</li>
+          <li>Click <strong>"Add New" &gt; "Project"</strong>.</li>
+          <li>Select <strong>GitHub</strong> and choose your newly accepted repository (e.g. <code>acme-portal</code>).</li>
+          <li>In the <strong>"Environment Variables"</strong> section, paste the environment keys provided in your private handover bundle (Firebase credentials, Stripe keys, and site configuration).</li>
+          <li>Click <strong>"Deploy"</strong>.</li>
+        </ol>
+        <p style="margin-bottom: 0;">Within 60 seconds, your website and customer portal are live on a production global network with an automatic free SSL certificate.</p>
+      </div>
+    </section>
+
+    <!-- STEP 3: CONNECT YOUR CUSTOM DOMAIN -->
+    <section>
+      <h2><span class="step-number">3</span> Step 3: Link Your Custom Domain</h2>
+      <p>To point your official business domain (e.g. <code>yourbusiness.com</code>) to your new platform:</p>
+
+      <div class="card">
+        <ol>
+          <li>In your Vercel Dashboard, go to <strong>Project Settings &gt; Domains</strong>.</li>
+          <li>Enter your root domain (e.g. <code>yourbusiness.com</code>) and subdomain (<code>www.yourbusiness.com</code>).</li>
+          <li>Add the two standard DNS records provided by Vercel into your domain registrar (GoDaddy, Namecheap, Google Domains, or Cloudflare):
+            <ul>
+              <li><strong>A Record:</strong> Points to <code>76.76.21.21</code></li>
+              <li><strong>CNAME Record:</strong> Points <code>www</code> to <code>cname.vercel-dns.com</code></li>
+            </ul>
+          </li>
+        </ol>
+        <p style="margin-bottom: 0; color: #34d399; font-weight: 600;">✅ Vercel will automatically generate and renew your HTTPS / SSL security certificate.</p>
+      </div>
+    </section>
+
+    <!-- STEP 4: SOVEREIGN FIREBASE VAULT -->
+    <section>
+      <h2><span class="step-number">4</span> Step 4: Your Sovereign Cloud Database Vault</h2>
+      <p>All your business records (customer profiles, transactions, invoices, appointments, timesheets, inventory) are stored inside your dedicated Google Firebase cloud instance.</p>
+
+      <div class="card card-purple">
+        <h4 style="color: #c4b5fd; margin-bottom: 0.5rem;">Why This Matters to Your Business:</h4>
+        <ul>
+          <li><strong>Zero Third-Party Vendor Lock-in:</strong> No third party has access to your customer lists, sales revenue, or business data.</li>
+          <li><strong>Root Administrative Control:</strong> You own the root encryption keys and database access directly under your Google Cloud account.</li>
+          <li><strong>Zero Mandatory Data Fees:</strong> The Google Cloud Free Tier covers up to 50,000 daily database reads and writes with zero monthly charge for normal operations.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- STEP 5: OPTIONAL UPGRADES & MAINTENANCE -->
+    <section>
+      <h2><span class="step-number">5</span> Step 5: How Platform Updates Work (100% Optional)</h2>
+      <p>Because you own the sovereign platform, your system is completely independent:</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>How It Works</th>
+            <th>Cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Standalone Ownership (Default)</strong></td>
+            <td>Your platform runs forever as-is. You have zero monthly fees. You can customize the code anytime using AI tools like Claude AI Studio or Antigravity.</td>
+            <td style="color: #34d399; font-weight: bold;">$0 / month</td>
+          </tr>
+          <tr>
+            <td><strong>Active Maintenance &amp; Upstream Upgrades (Optional)</strong></td>
+            <td>Your repository receives automated weekly pull requests directly from our master Core OS template, delivering new features, security updates, and performance patches.</td>
+            <td style="color: #60a5fa; font-weight: bold;">Optional Monthly Retainer</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- STEP 6: AI-POWERED CUSTOMIZATION -->
+    <section>
+      <h2><span class="step-number">6</span> Step 6: Customizing Your Platform with AI</h2>
+      <p>Your platform is built on modern React, TypeScript, and Tailwind CSS, engineered specifically to be maintained effortlessly with modern AI coding assistants (<strong>Claude AI Studio</strong>, <strong>Antigravity</strong>, or <strong>Cursor</strong>).</p>
+
+      <div class="card">
+        <h4 style="color: #ffffff; margin-bottom: 0.5rem;">Quick AI Customization Prompt:</h4>
+        <p style="font-size: 0.9rem; color: #9ca3af;">Whenever you want to add new products, update service packages, or adjust store hours, connect your AI assistant to your GitHub repository and use this prompt:</p>
+        <p style="background: #030712; padding: 1rem; border-radius: 0.5rem; border: 1px solid #1f2937; color: #93c5fd; font-family: var(--font-mono); font-size: 0.85rem; margin-bottom: 0;">
+          "Please review `src/siteConfig.ts` in our Business Core OS repository. Update our business hours to [New Hours] and add a new service package titled [Title] with description [Details] and price [Amount]. Verify the build with `npm run build` and push the changes to `main`."
+        </p>
+      </div>
+    </section>
+
+    <!-- SUPPORT & CONTACT -->
+    <div class="card" style="text-align: center; border-color: rgba(245, 158, 11, 0.4); margin-top: 3rem;">
+      <h3 style="color: var(--accent); margin-bottom: 0.5rem;">Need Support or Have Questions?</h3>
+      <p style="margin-bottom: 1rem;">We are here to ensure your deployment and operations run smoothly.</p>
+      <p style="font-weight: 700; color: #ffffff; margin-bottom: 0.25rem;">Seventy One Services LLC</p>
+      <p style="margin-bottom: 0; color: #9ca3af; font-size: 0.95rem;">
+        Web: <a href="https://www.seventy1.net" style="color: #f59e0b;">www.Seventy1.net</a> &bull; Phone: (971) 771-1710 &bull; Email: admin@seventy1.net
+      </p>
+    </div>
+
+    <footer>
+      &copy; Seventy One Services LLC &bull; Business Core OS Client Delivery Package
+    </footer>
+
+  </div>
+
+</body>
+</html>

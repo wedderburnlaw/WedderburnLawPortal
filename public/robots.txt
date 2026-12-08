@@ -1,0 +1,15 @@
+# Robots.txt for Seventy One Services LLC
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /portal
+Disallow: /login
+Disallow: /forms/session/
+Disallow: /api/
+Disallow: /sign/
+Disallow: /call/
+Disallow: /driver
+
+# Host & Sitemap Directives
+Host: www.seventy1.net
+Sitemap: https://www.seventy1.net/sitemap.xml

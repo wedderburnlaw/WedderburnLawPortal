@@ -1,0 +1,38 @@
+{
+  "headers": [
+    {
+      "source": "/(assets|audio|images)/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/(.*\\.(?:mp3|wav|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|css|js))",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/((?!assets|audio|images|.*\\.(?:mp3|wav|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|css|js)).*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "/api/router?path=:path*"
+    },
+    {
+      "source": "/((?!api/|assets/|.*\\.(?:js|css|png|jpg|jpeg|gif|svg|ico|json|woff|woff2)).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "functions": {
+    "api/router.ts": {
+      "includeFiles": "api/*.json"
+    }
+  }
+}
+

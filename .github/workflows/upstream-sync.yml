@@ -1,0 +1,133 @@
+name: Sync Core OS Upgrades
+
+on:
+  schedule:
+    # Runs automatically every Monday at 02:00 UTC
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+    # Allows 1-click manual trigger anytime from the Actions tab
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Skip Agency Hub and Master Template
+        run: |
+          if [ "${{ github.repository }}" = "seventyxone/personahub" ] || [ "${{ github.repository }}" = "seventyxone/Business-Core-OS-Template" ]; then
+            echo "::notice::Master engine repository does not pull from itself. Skipping cleanly."
+            exit 0
+          fi
+
+      - name: Checkout Client Repository
+        if: github.repository != 'seventyxone/personahub' && github.repository != 'seventyxone/Business-Core-OS-Template'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify Active BCOS Subscription License
+        if: github.repository != 'seventyxone/personahub' && github.repository != 'seventyxone/Business-Core-OS-Template'
+        id: license_check
+        run: |
+          # Automatically extract domain and email from siteConfig.ts
+          DOMAIN=$(grep -E "(domain|siteDomain):" src/siteConfig.ts 2>/dev/null | head -n1 | sed -E "s/.*['\"]([^'\"]+)['\"].*/\1/" || true)
+          EMAIL=$(grep -E "(email|businessEmail):" src/siteConfig.ts 2>/dev/null | head -n1 | sed -E "s/.*['\"]([^'\"]+)['\"].*/\1/" || true)
+          REPO="${{ github.repository }}"
+          LICENSE_KEY="${{ secrets.BCOS_LICENSE_KEY }}"
+
+          echo "Verifying subscription for $REPO (Domain: $DOMAIN)..."
+          
+          # Query the live agency endpoint at seventy1.net
+          RESPONSE=$(curl -s -w "\n%{http_code}" --connect-timeout 10 --max-time 25 -X POST "https://seventy1.net/api/verify-license" \
+            -H "Content-Type: application/json" \
+            -d "{\"repo\": \"$REPO\", \"domain\": \"$DOMAIN\", \"email\": \"$EMAIL\", \"licenseKey\": \"$LICENSE_KEY\"}" || echo -e "\n000")
+
+          HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+          BODY=$(echo "$RESPONSE" | sed '$d')
+
+          echo "Verification Response Code: $HTTP_CODE"
+
+          if [ "$HTTP_CODE" = "000" ]; then
+            echo "::warning::License verification server at seventy1.net could not be reached. Scheduled upgrade will retry next cycle."
+            exit 0
+          fi
+
+          IS_VALID=$(echo "$BODY" | grep -o '"valid":true' || true)
+          STATUS=$(echo "$BODY" | grep -o '"status":"[^"]*"' | cut -d'"' -f4 || echo "unknown")
+          MESSAGE=$(echo "$BODY" | grep -o '"message":"[^"]*"' | cut -d'"' -f4 || echo "Verification failed.")
+
+          if [ "$HTTP_CODE" != "200" ] || [ -z "$IS_VALID" ]; then
+            echo "::notice::🚫 BCOS CORE OS UPDATE SKIPPED: $MESSAGE (Status: $STATUS)"
+            echo "Automated engine upgrades are active for subscribers with an active Cloud Care retainer."
+            echo "Reactivate your subscription at https://seventy1.net to resume automated engine upgrades."
+            exit 0
+          fi
+
+          echo "✅ License verified ($STATUS): $MESSAGE"
+
+          # Extract token if the upstream template repository is private
+          TOKEN=$(echo "$BODY" | grep -o '"token":"[^"]*"' | cut -d'"' -f4 || true)
+          if [ -n "$TOKEN" ] && [ "$TOKEN" != "null" ]; then
+            echo "UPSTREAM_TOKEN=$TOKEN" >> $GITHUB_ENV
+          fi
+
+      - name: Setup Git Identity
+        if: github.repository != 'seventyxone/personahub' && github.repository != 'seventyxone/Business-Core-OS-Template'
+        run: |
+          git config user.name "BCOS Auto-Updater"
+          git config user.email "updater@business-core-os.com"
+
+      - name: Configure Upstream Remote
+        if: github.repository != 'seventyxone/personahub' && github.repository != 'seventyxone/Business-Core-OS-Template'
+        run: |
+          if [ -n "$UPSTREAM_TOKEN" ]; then
+            UPSTREAM_URL="https://x-access-token:${UPSTREAM_TOKEN}@github.com/seventyxone/Business-Core-OS-Template.git"
+          else
+            UPSTREAM_URL="https://github.com/seventyxone/Business-Core-OS-Template.git"
+          fi
+          git remote add upstream "$UPSTREAM_URL" || git remote set-url upstream "$UPSTREAM_URL"
+          git fetch upstream main
+
+      - name: Merge Upstream Updates
+        if: github.repository != 'seventyxone/personahub' && github.repository != 'seventyxone/Business-Core-OS-Template'
+        id: merge_step
+        run: |
+          echo "Attempting to merge upstream/main..."
+          if git merge upstream/main --no-edit -m "Automated Business Core OS upstream upgrade"; then
+            echo "Clean merge succeeded!"
+            echo "status=clean" >> $GITHUB_OUTPUT
+            git push origin main
+          else
+            echo "Merge conflict detected with custom modifications."
+            echo "status=conflict" >> $GITHUB_OUTPUT
+            git merge --abort || true
+          fi
+
+      - name: Create Upgrade Pull Request on Conflict
+        if: steps.merge_step.outputs.status == 'conflict'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: bcos-core-upgrades
+          title: "🚀 Business Core OS: New System Upgrades Available"
+          commit-message: "Fetch latest Business Core OS core upstream updates"
+          body: |
+            ### 📦 New Core OS Upgrades Available
+            A new update has been published to the upstream [Business Core OS Template](https://github.com/seventyxone/Business-Core-OS-Template).
+
+            Because you or your AI assistant have customized some of the core files, an automated clean merge was paused to prevent overwriting your custom changes.
+
+            #### 🤖 How to Apply This Update with AI:
+            If you are using Cursor, Gemini, Claude, or Copilot, give your AI this exact prompt:
+            > *"Review the incoming changes from branch `bcos-core-upgrades` and merge them into `main`, keeping all of our custom branding in `src/siteConfig.ts` and any custom workflow modules."*
+
+            #### 🛠 Manual Review:
+            1. Review the modified files tab in this Pull Request.
+            2. Resolve any conflicts in `siteConfig.ts` or custom modules.
+            3. Click **Merge Pull Request** to deploy to your live website.
+          labels: |
+            core-os-update
+            enhancement

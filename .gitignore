@@ -1,0 +1,20 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+.vercel
+
+# Sensitive credentials & service account keys
+# (Committed to private repo for Vercel access)
+*.pem
+*.key
+*.p12
+
+# Upstream Sovereign Engine AI-merge temporary files
+*.incoming.*
+.ai-engine-merge-report.*
