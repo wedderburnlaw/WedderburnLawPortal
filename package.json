@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Wedderburn Law website with event sign-ups (Firebase) and email (Microsoft 365).",
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "dependencies": {
     "firebase-admin": "14.5.1"
