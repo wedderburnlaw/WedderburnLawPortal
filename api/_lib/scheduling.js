@@ -9,7 +9,7 @@ const MIN = 60_000;
 
 export const DEFAULT_SETTINGS = {
   timezone: TZ,
-  outlookSync: true,
+  outlookSync: false, // off until switched on in Availability & settings
   calendarUser: '',
   hostName: 'Kimberly Wedderburn Henderson, Esq.',
   daysOff: [], // [{ date: 'YYYY-MM-DD', note }]
