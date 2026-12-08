@@ -4,7 +4,7 @@
    big tap targets so booking is easy for everyone.
    ============================================================ */
 
-.bk-wrap { max-width: 1120px; margin: 0 auto; padding: 64px 48px 88px; }
+.bk-wrap { max-width: 1120px; margin: 0 auto; }
 .bk-status { font-size: 18px; color: var(--text-body); padding: 24px 0; line-height: 1.7; }
 .bk-status a, .bk-link { color: var(--purple); text-decoration: underline; text-underline-offset: 3px; }
 
@@ -18,7 +18,7 @@
 .bk-type h2 { font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1.15; color: var(--text-primary); }
 .bk-type .meta { font-size: 17px; color: var(--text-body); }
 .bk-type .desc { font-size: 17px; color: var(--text-muted); line-height: 1.65; }
-.bk-type .btn-primary { align-self: flex-start; margin-top: 8px; font-size: 13px; padding: 16px 28px; }
+.bk-type .btn-primary { align-self: flex-start; margin-top: 8px; font-size: 17px; padding: 16px 28px; }
 
 /* ── Booking layout ── */
 .bk-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); background: var(--white); border: 0.5px solid var(--border); }
@@ -39,10 +39,10 @@
 .bk-nav { width: 48px; height: 48px; border: 1px solid var(--purple-border); background: var(--white); color: var(--purple); font-size: 22px; border-radius: 50%; }
 .bk-nav:disabled { opacity: 0.3; cursor: default; }
 .bk-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.bk-cal .dow { text-align: center; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); padding: 6px 0; }
+.bk-cal .dow { text-align: center; font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); padding: 6px 0; }
 .bk-day {
   aspect-ratio: 1; min-height: 44px; border: none; border-radius: 50%;
-  font-family: var(--font-body); font-size: 18px; font-weight: 300; background: transparent; color: #b8b2aa;
+  font-family: var(--font-body); font-size: 18px; font-weight: 400; background: transparent; color: #8a8490;
 }
 .bk-day.open { background: var(--purple-pale); color: var(--purple); font-weight: 400; }
 .bk-day.open:hover { background: var(--purple-border); }
@@ -70,23 +70,23 @@
 .bk-back { background: none; border: none; color: var(--purple); font-size: 16px; padding: 8px 0; margin-bottom: 12px; text-decoration: underline; text-underline-offset: 3px; }
 .bk-form { display: flex; flex-direction: column; gap: 18px; max-width: 560px; }
 .bk-form label, .bk-form legend { display: block; font-size: 16px; font-weight: 400; color: var(--text-primary); margin-bottom: 6px; }
-.bk-form .opt { font-weight: 300; color: var(--text-muted); }
+.bk-form .opt { font-weight: 400; color: var(--text-muted); }
 .bk-form input[type=text], .bk-form input[type=email], .bk-form input[type=tel], .bk-form select, .bk-form textarea {
   width: 100%; min-height: 52px; background: var(--white); border: 1px solid #c8c4be; border-radius: 0;
-  padding: 12px 16px; font-family: var(--font-body); font-size: 18px; font-weight: 300; color: var(--text-primary); outline: none;
+  padding: 12px 16px; font-family: var(--font-body); font-size: 18px; font-weight: 400; color: var(--text-primary); outline: none;
 }
 .bk-form textarea { min-height: 110px; line-height: 1.6; resize: vertical; }
 .bk-form input:focus, .bk-form select:focus, .bk-form textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3px var(--purple-pale); }
 .bk-form fieldset { border: none; }
-.bk-choice { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid #c8c4be; margin-bottom: 8px; cursor: pointer; font-size: 17px; font-weight: 300; }
+.bk-choice { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid #c8c4be; margin-bottom: 8px; cursor: pointer; font-size: 17px; font-weight: 400; }
 .bk-choice input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--purple); flex: none; }
 .bk-choice small { display: block; color: var(--text-muted); font-size: 15px; }
-.bk-form .btn-primary { font-size: 14px; padding: 18px; width: 100%; }
+.bk-form .btn-primary { font-size: 17px; padding: 18px; width: 100%; }
 .bk-form .btn-primary[disabled] { opacity: 0.6; cursor: wait; }
 .bk-error { font-size: 16px; color: #9b2c2c; background: #fbeeee; padding: 14px 16px; line-height: 1.55; }
 .bk-error:empty { display: none; }
 .bk-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.bk-fine { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+.bk-fine { font-size: 17px; color: var(--text-muted); line-height: 1.6; }
 
 /* Done / manage */
 .bk-done h3 { color: var(--purple); }
@@ -95,8 +95,8 @@
 .bk-summary p { margin: 0 0 6px; font-size: 18px; color: var(--text-primary); }
 .bk-summary strong { font-weight: 400; }
 .bk-actions { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin-top: 8px; }
-.bk-actions .btn-primary { font-size: 13px; padding: 16px 26px; }
-.bk-actions .btn-ghost { font-size: 13px; }
+.bk-actions .btn-primary { font-size: 17px; padding: 16px 26px; }
+.bk-actions .btn-ghost { font-size: 17px; }
 .bk-actions .danger { color: #9b2c2c; border-color: #9b2c2c; }
 
 @media (max-width: 900px) {
@@ -112,3 +112,10 @@
   .bk-type { padding: 24px 20px; }
   .bk-day { font-size: 17px; }
 }
+
+.bk-help { margin-top: 28px; font-size: 18px; color: var(--text-muted); }
+.bk-help a { color: var(--purple); font-weight: 600; }
+.bk-form label, .bk-form legend { font-size: 17px; font-weight: 500; }
+.bk-fine, .bk-empty, .bk-back, .bk-tz, .bk-tz select { font-size: 17px; }
+.bk-side .desc { font-size: 17px; }
+.bk-type .btn-primary, .bk-form .btn-primary, .bk-actions .btn-primary, .bk-actions .btn-ghost { font-size: 18px; }

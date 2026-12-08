@@ -369,6 +369,7 @@
     try { ({ types } = await api('/api/types')); } catch (err) { main.textContent = ''; main.append(failMsg(err.message)); return; }
     main.textContent = '';
     if (!types.length) { main.append(failMsg('Online scheduling is not open right now.')); return; }
+    if (types.length === 1) { location.replace(`book.html?type=${encodeURIComponent(types[0].slug)}`); return; }
     const grid = el('div', 'bk-types');
     for (const t of types) {
       const card = el('article', 'bk-type');
@@ -395,6 +396,7 @@
       main.textContent = ''; main.append(failMsg(err.message)); return;
     }
     const bk = data.booking;
+    if (!bk) { main.textContent = ''; main.append(failMsg('We could not find that appointment. Please use the link in your confirmation email.')); return; }
     if (bk.timezone) viewerTz = bk.timezone;
     const area = el('section', 'bk-main');
     area.setAttribute('aria-live', 'polite');

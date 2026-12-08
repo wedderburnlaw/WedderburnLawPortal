@@ -3,324 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Services | Wedderburn Law</title>
   <meta name="description" content="Wedderburn Law services — estate planning, elder law, and small business planning. Comprehensive, individually tailored, expertly drafted. Licensed in New York and New Jersey." />
-
-  <!-- Open Graph -->
+  <meta name="author" content="Kimberly Wedderburn Henderson, Esq." />
   <meta property="og:title" content="Services | Wedderburn Law" />
   <meta property="og:description" content="Full-service estate planning, elder law, and small business planning — tailored to your family, your generation, and your goals." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://wedderburnlaw.com/services.html" />
-
-  <title>Services | Wedderburn Law</title>
-
-  <link rel="stylesheet" href="css/styles.css" />
-  <!-- Favicon -->
+  <link rel="canonical" href="https://wedderburnlaw.com/services.html" />
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg" />
-  <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
-
-  <style>
-    /* ── Fade-in ── */
-    .fade-in { opacity:0; transform:translateY(24px); transition:opacity 0.65s ease, transform 0.65s ease; }
-    .fade-in.visible { opacity:1; transform:translateY(0); }
-
-    /* ── PAGE HEADER ── */
-    .page-header {
-      background: var(--white);
-      padding: 96px 48px 80px;
-      border-bottom: 0.5px solid var(--border);
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 64px;
-      align-items: end;
-    }
-    .page-header-left .eyebrow { margin-bottom: 20px; }
-    .page-title {
-      font-family: var(--font-display);
-      font-size: 56px; font-weight: 300; line-height: 1.05;
-      color: var(--text-primary);
-    }
-    .page-title em { font-style: italic; color: var(--purple); }
-    .page-header-right {
-      padding-bottom: 8px;
-    }
-    .page-intro {
-      font-size: 15px; font-weight: 300;
-      line-height: 1.85; color: var(--text-body);
-      margin-bottom: 28px;
-    }
-    .service-nav {
-      display: flex; gap: 0;
-      border: 0.5px solid var(--border);
-    }
-    .service-nav-link {
-      flex: 1; text-align: center;
-      font-size: 10px; font-weight: 400;
-      letter-spacing: 0.14em; text-transform: uppercase;
-      color: var(--text-muted);
-      padding: 12px 8px;
-      border-right: 0.5px solid var(--border);
-      transition: background 0.2s, color 0.2s;
-    }
-    .service-nav-link:last-child { border-right: none; }
-    .service-nav-link:hover { background: var(--purple-pale); color: var(--purple); }
-
-    /* ── SECTION DIVIDER ── */
-    .service-section {
-      padding: 96px 48px;
-    }
-    .service-section:nth-child(odd) { background: var(--white); }
-    .service-section:nth-child(even) { background: var(--cream); }
-
-    .service-section-inner {
-      display: grid;
-      grid-template-columns: 320px 1fr;
-      gap: 80px;
-      align-items: start;
-    }
-
-    /* Section header sidebar */
-    .service-section-header {}
-    .service-section-num {
-      font-family: var(--font-display);
-      font-size: 80px; font-weight: 300;
-      color: var(--border); line-height: 1;
-      margin-bottom: -12px;
-    }
-    .service-section-name {
-      font-family: var(--font-display);
-      font-size: 36px; font-weight: 300;
-      color: var(--text-primary); line-height: 1.1;
-      margin-bottom: 20px;
-    }
-    .service-section-name em { font-style: italic; color: var(--purple); }
-    .service-section-intro {
-      font-size: 13px; font-weight: 300;
-      line-height: 1.85; color: var(--text-body);
-      margin-bottom: 28px;
-    }
-    .service-cta-link {
-      font-size: 11px; font-weight: 400;
-      letter-spacing: 0.14em; text-transform: uppercase;
-      color: var(--purple);
-      border-bottom: 1px solid var(--purple);
-      padding-bottom: 2px;
-      transition: opacity 0.2s;
-    }
-    .service-cta-link:hover { opacity: 0.7; }
-
-    /* Service items grid */
-    .service-items {
-      display: flex; flex-direction: column; gap: 1px;
-      background: var(--border);
-      border: 0.5px solid var(--border);
-    }
-    .service-item {
-      background: var(--white);
-      padding: 32px 32px;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 20px;
-      align-items: start;
-      transition: background 0.2s;
-    }
-    .service-item:hover { background: #faf8fd; }
-    .service-item-left {}
-    .service-item-name {
-      font-family: var(--font-display);
-      font-size: 22px; font-weight: 400;
-      color: var(--text-primary); margin-bottom: 10px;
-      line-height: 1.2;
-    }
-    .service-item-desc {
-      font-size: 13px; font-weight: 300;
-      line-height: 1.8; color: var(--text-body);
-    }
-    .service-item-right {
-      flex-shrink: 0; padding-top: 4px;
-    }
-    .service-tag-vertical {
-      font-size: 9px; font-weight: 400;
-      letter-spacing: 0.14em; text-transform: uppercase;
-      color: var(--gold); white-space: nowrap;
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
-      opacity: 0.6;
-    }
-
-    /* Highlight box — key note within a section */
-    .service-highlight {
-      background: var(--purple);
-      padding: 28px 32px;
-      margin-top: 1px;
-    }
-    .service-highlight p {
-      font-size: 13px; font-weight: 300;
-      line-height: 1.8; color: rgba(255,255,255,0.75);
-    }
-    .service-highlight strong {
-      color: var(--white); font-weight: 400;
-    }
-
-    /* ── ELDER LAW — dark variant ── */
-    .service-section.dark-section { background: var(--dark); }
-    .service-section.dark-section .service-section-num { color: rgba(255,255,255,0.06); }
-    .service-section.dark-section .service-section-name { color: #f0edf8; }
-    .service-section.dark-section .service-section-name em { color: #c4a8e8; }
-    .service-section.dark-section .service-section-intro { color: rgba(240,237,248,0.55); }
-    .service-section.dark-section .service-cta-link { color: #c4a8e8; border-color: #c4a8e8; }
-    .service-section.dark-section .service-items { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.08); }
-    .service-section.dark-section .service-item { background: #221436; }
-    .service-section.dark-section .service-item:hover { background: #2a1a42; }
-    .service-section.dark-section .service-item-name { color: #f0edf8; }
-    .service-section.dark-section .service-item-desc { color: rgba(240,237,248,0.55); }
-    .service-section.dark-section .service-highlight { background: rgba(176,154,94,0.15); border-left: 2px solid var(--gold); }
-    .service-section.dark-section .service-highlight p { color: rgba(240,237,248,0.65); }
-    .service-section.dark-section .service-highlight strong { color: rgba(240,237,248,0.9); }
-
-    /* ── LIFE STAGE GUIDANCE ── */
-    .life-stage-section {
-      background: var(--cream);
-      padding: 96px 48px;
-      border-top: 0.5px solid var(--border);
-    }
-    .life-stage-header { margin-bottom: 56px; }
-    .life-stage-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1px; background: var(--border);
-      border: 0.5px solid var(--border);
-    }
-    .life-stage-card {
-      background: var(--white);
-      padding: 36px 28px;
-      transition: background 0.2s;
-    }
-    .life-stage-card:hover { background: #faf8fd; }
-    .ls-gold { width: 20px; height: 2px; background: var(--gold); margin-bottom: 18px; }
-    .ls-name {
-      font-family: var(--font-display);
-      font-size: 20px; font-weight: 400;
-      color: var(--text-primary); margin-bottom: 12px;
-    }
-    .ls-tags {
-      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
-    }
-    .ls-tag {
-      font-size: 9px; font-weight: 400;
-      letter-spacing: 0.08em; text-transform: uppercase;
-      color: var(--purple); background: var(--purple-pale);
-      padding: 3px 9px;
-    }
-    .ls-desc {
-      font-size: 12px; font-weight: 300;
-      line-height: 1.7; color: var(--text-muted);
-    }
-
-    /* ── PROCESS STRIP ── */
-    .process-strip {
-      background: var(--purple);
-      padding: 64px 48px;
-    }
-    .process-strip .eyebrow { color: var(--gold-light); margin-bottom: 16px; }
-    .process-title {
-      font-family: var(--font-display);
-      font-size: 34px; font-weight: 300;
-      color: var(--white); margin-bottom: 48px;
-      line-height: 1.15;
-    }
-    .process-title em { font-style: italic; color: var(--gold-light); }
-    .process-steps {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 0;
-    }
-    .process-step {
-      padding: 0 32px 0 0;
-      border-right: 0.5px solid rgba(255,255,255,0.18);
-      margin-right: 32px;
-    }
-    .process-step:last-child { border-right: none; margin-right: 0; padding-right: 0; }
-    .process-step-num {
-      font-family: var(--font-display);
-      font-size: 44px; font-weight: 300;
-      color: rgba(255,255,255,0.18); line-height: 1;
-      margin-bottom: 8px;
-    }
-    .process-step-name {
-      font-family: var(--font-display);
-      font-size: 18px; font-weight: 400;
-      color: var(--white); margin-bottom: 10px;
-    }
-    .process-step-desc {
-      font-size: 12px; font-weight: 300;
-      line-height: 1.7; color: rgba(255,255,255,0.55);
-    }
-
-    /* ── CTA BAND ── */
-    .cta-band {
-      background: var(--dark);
-      padding: 72px 48px;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 48px; align-items: center;
-    }
-    .cta-band-title {
-      font-family: var(--font-display);
-      font-size: 38px; font-weight: 300;
-      color: var(--white); line-height: 1.15;
-    }
-    .cta-band-title em { font-style: italic; color: #c4a8e8; }
-    .cta-band-sub {
-      font-size: 13px; font-weight: 300;
-      color: rgba(255,255,255,0.5);
-      margin-top: 10px; max-width: 500px; line-height: 1.7;
-    }
-    .btn-white {
-      display: inline-block;
-      background: var(--white); color: var(--purple);
-      font-family: var(--font-body); font-size: 12px;
-      font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase;
-      padding: 16px 36px; border: none; white-space: nowrap;
-      transition: opacity 0.2s;
-    }
-    .btn-white:hover { opacity: 0.88; }
-
-    /* ── RESPONSIVE ── */
-    @media (max-width: 1024px) {
-      .page-header { grid-template-columns: 1fr; gap: 36px; }
-      .service-section-inner { grid-template-columns: 1fr; gap: 40px; }
-      .life-stage-grid { grid-template-columns: repeat(2, 1fr); }
-      .process-steps { grid-template-columns: repeat(2, 1fr); gap: 32px; }
-      .process-step { border-right: none; margin-right: 0; padding-right: 0; }
-      .cta-band { grid-template-columns: 1fr; gap: 28px; }
-    }
-    @media (max-width: 768px) {
-      .page-header { padding: 64px 24px 56px; }
-      .page-title { font-size: 40px; }
-      .service-nav { flex-direction: column; }
-      .service-nav-link { border-right: none; border-bottom: 0.5px solid var(--border); }
-      .service-nav-link:last-child { border-bottom: none; }
-      .service-section { padding: 64px 24px; }
-      .service-section-num { font-size: 56px; }
-      .service-item { grid-template-columns: 1fr; }
-      .service-item-right { display: none; }
-      .life-stage-section { padding: 64px 24px; }
-      .life-stage-grid { grid-template-columns: 1fr; }
-      .process-strip { padding: 56px 24px; }
-      .process-steps { grid-template-columns: 1fr; gap: 32px; }
-      .cta-band { padding: 56px 24px; }
-    }
-  </style>
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
-
 <body>
-
-  <!-- ══════════════════════════════════════════
-       NAVIGATION
-  ══════════════════════════════════════════ -->
-  <nav class="site-nav" role="navigation" aria-label="Main navigation">
-    <a href="index.html" class="nav-logo" aria-label="Wedderburn Law — Home">
-      <svg class="nav-logo-icon" viewBox="0 0 150 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-nav" role="banner">
+    <div class="wrap">
+      <a href="index.html" class="nav-logo" aria-label="Wedderburn Law — home">
+        <svg class="nav-logo-icon" viewBox="0 0 150 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <path d="M71 150 Q70 132 72 120 Q74 110 75 104 Q76 110 78 120 Q80 132 79 150Z" fill="#5c2d91"/>
         <path d="M56 150 Q75 146 94 150 L92 157 Q75 153 58 157Z" fill="#5c2d91"/>
         <path d="M16 118 Q45 112 75 111 Q105 112 134 118" stroke="#5c2d91" stroke-width="4" stroke-linecap="round" fill="none"/>
@@ -337,476 +36,111 @@
         <line x1="116" y1="136" x2="140" y2="136" stroke="#b09a5e" stroke-width="1.5" stroke-linecap="round"/>
         <circle cx="75" cy="114" r="4.5" fill="#b09a5e"/>
       </svg>
-      <div class="nav-wordmark">
-        <div class="name">Wedderburn</div>
-        <div class="rule-row">
-          <div class="rule-line"></div>
-          <div class="law">Law</div>
-        </div>
-      </div>
-    </a>
-    <ul class="nav-links">
-      <li><a href="services.html" class="active">Services</a></li>
-      <li><a href="index.html#who-we-serve">Who We Serve</a></li>
-      <li><a href="about.html">About</a></li>
-      <li><a href="blog.html">Blog</a></li>
-      <li><a href="index.html#contact">Contact</a></li>
-    </ul>
-    <a href="index.html#contact" class="nav-cta">Schedule a Consultation</a>
-    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
-  </nav>
-
-
-  <!-- ══════════════════════════════════════════
-       PAGE HEADER
-  ══════════════════════════════════════════ -->
-  <section class="page-header" aria-label="Services overview">
-    <div class="page-header-left">
-      <p class="eyebrow">What We Do</p>
-      <h1 class="page-title">
-        Comprehensive.<br><em>Tailored.</em><br>Expertly drafted.
-      </h1>
+        <span class="nav-wordmark"><span class="name">Wedderburn</span><span class="rule-row"><span class="rule-line"></span><span class="law">Law</span></span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu"><span class="bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="label">Menu</span></button>
+      <nav aria-label="Main" id="site-menu" class="nav-links-wrap" style="display:contents">
+        <ul class="nav-links"><li><a href="services.html" aria-current="page">Services</a></li><li><a href="about.html">About</a></li><li><a href="blog.html">Blog</a></li><li><a href="index.html#contact">Contact</a></li></ul>
+        <div class="nav-cta"><a class="btn" href="book.html">Book a free call</a></div>
+      </nav>
     </div>
-    <div class="page-header-right">
-      <p class="page-intro">
-        Wedderburn Law provides full-service estate planning, elder law, and small
-        business planning — designed to meet the needs of every generation, every
-        family, and every individual. Planning never makes the journey any less fun.
-      </p>
-      <nav class="service-nav" aria-label="Jump to service">
-        <a href="#estate-planning" class="service-nav-link">Estate Planning</a>
-        <a href="#elder-law" class="service-nav-link">Elder Law</a>
-        <a href="#small-business" class="service-nav-link">Small Business</a>
-        <a href="#life-stages" class="service-nav-link">Life Stages</a>
+  </header>
+
+  <main id="main">
+
+  <section class="page-head" aria-label="Services">
+    <div class="wrap">
+      <p class="eyebrow">What We Do</p>
+      <h1>Comprehensive. <em>Tailored.</em> Expertly drafted.</h1>
+      <p class="lead">Wedderburn Law provides full-service estate planning, elder law, and small business planning — designed to meet the needs
+        of every generation, every family, and every individual. Planning never makes the journey any less fun.</p>
+      <nav class="jump" aria-label="Jump to a service">
+        <a href="#estate-planning">Estate Planning</a><a href="#elder-law">Elder Law</a><a href="#small-business">Small Business</a><a href="#life-stages">Life Stages</a>
       </nav>
     </div>
   </section>
 
-
-  <!-- ══════════════════════════════════════════
-       01 — ESTATE PLANNING
-  ══════════════════════════════════════════ -->
-  <section class="service-section fade-in" id="estate-planning" aria-label="Estate planning services">
-    <div class="service-section-inner">
-
-      <div class="service-section-header">
-        <div class="service-section-num">01</div>
-        <h2 class="service-section-name">Estate<br><em>Planning</em></h2>
-        <p class="service-section-intro">
-          We offer comprehensive estate planning services carefully structured to meet
-          your family's individual needs. Every plan includes expertly drafted documents,
-          plain-language explanations and diagrams, supervised execution, and guidance
-          on storage — so your documents are usable and accessible when the time comes.
-        </p>
-        <a href="index.html#contact" class="service-cta-link">Schedule a consultation →</a>
+  <section class="section section-white service-block" id="estate-planning" aria-labelledby="estate-planning-h">
+    <div class="wrap split">
+      <div class="service-intro">
+        <div class="num-badge">01</div>
+        <h2 id="estate-planning-h">Estate <em>Planning</em></h2>
+        <p>We offer comprehensive estate planning services carefully structured to meet your family's individual needs. Every plan includes expertly drafted documents, plain-language explanations and diagrams, supervised execution, and guidance on storage — so your documents are usable and accessible when the time comes.</p>
+        <div class="btn-row" style="margin-top:24px"><a class="btn" href="book.html">Book a free call</a></div>
       </div>
+      <div class="service-list">
+        <article class="service-item"><h3>Will</h3><p>A legally binding document that directs how your assets are distributed, names guardians for minor children, and designates an executor to carry out your wishes. Every will we draft is tailored to your family structure, assets, and long-term goals — never a template.</p></article><article class="service-item"><h3>Trust</h3><p>Trust instruments designed for your unique circumstances — whether you need to protect assets for minor children, plan for a blended family, provide for a loved one with special needs, or maintain privacy in the transfer of your estate. We explain every provision in plain language.</p></article><article class="service-item"><h3>Power of Attorney</h3><p>Designating a trusted individual to manage your financial and legal affairs if you are unable to do so. A durable power of attorney ensures that your bills get paid, your accounts are managed, and your affairs are handled by someone you choose — not the court.</p></article><article class="service-item"><h3>Healthcare Proxy &amp; Advance Directive</h3><p>Clear, legally binding instructions about your medical care and who will speak for you in the event of incapacity. These documents ensure your healthcare decisions are honored and your chosen decision-maker is empowered to act on your behalf.</p></article><article class="service-item"><h3>Guardianship Planning</h3><p>Make the intentional choice now about who will care for your children if a crisis were to occur. Guardianship planning provides the peace of mind that your child will be physically cared for by a person you trust and financially supported to maintain their quality of life. Essential for anyone with minor children.</p></article>
+        <div class="callout"><strong>Every estate planning package includes:</strong> supervised execution, polished hard copies of all documents, plain-language written summaries and diagrams, digital storage guidance, and a clear plan for next steps. Even the simplest will package is delivered with the tools to make it usable.</div>
+      </div>
+    </div>
+  </section>
+  <section class="section section-dark service-block" id="elder-law" aria-labelledby="elder-law-h">
+    <div class="wrap split">
+      <div class="service-intro">
+        <div class="num-badge">02</div>
+        <h2 id="elder-law-h">Elder <em>Law</em></h2>
+        <p>Highly specialized services to ensure elders make choices that uphold their dignity, care, and the security they have worked their whole lives for. Whether you are just entering retirement or facing an immediate need for long-term care, we provide expert planning tools to support you through this stage in life.</p>
+        <div class="btn-row" style="margin-top:24px"><a class="btn btn-light" href="book.html">Book a free call</a></div>
+      </div>
+      <div class="service-list">
+        <article class="service-item"><h3>Irrevocable Trust</h3><p>Through careful legal guidance and well-crafted trust documents, we provide your family with the foundation needed to secure long-term care in the future without sacrificing the assets you have spent a lifetime building. Irrevocable trusts are a cornerstone of long-term Medicaid planning when done early.</p></article><article class="service-item"><h3>Crisis Medicaid Planning</h3><p>When long-term care is needed now and a plan is not yet in place, strategic use of Medicaid annuities, spend-downs, and gifting can expedite Medicaid eligibility and preserve assets whenever possible. We support families navigating this process under pressure with clarity and expertise.</p></article><article class="service-item"><h3>Healthcare Proxy &amp; Advance Directives</h3><p>Make choices about what happens to you and who calls the shots in the event of incapacitation. These documents are often the first and most important step in elder law planning — ensuring your medical wishes are honored and your chosen decision-maker is legally empowered to act.</p></article><article class="service-item"><h3>Pour-Over Will</h3><p>A safeguard that ensures any assets not already titled in your trust are transferred into it upon your passing — so nothing falls outside your plan. Typically used alongside a trust as part of a comprehensive elder law strategy.</p></article>
+        <div class="callout"><strong>Planning early makes the biggest difference.</strong> The earlier long-term care planning begins, the more options are available to protect your assets and ensure Medicaid eligibility. We also support families who are already in crisis — providing the tools and strategies needed to act quickly and protect what remains.</div>
+      </div>
+    </div>
+  </section>
+  <section class="section section-white service-block" id="small-business" aria-labelledby="small-business-h">
+    <div class="wrap split">
+      <div class="service-intro">
+        <div class="num-badge">03</div>
+        <h2 id="small-business-h">Small Business <em>Planning</em></h2>
+        <p>Closely held businesses — whether you are a solo practitioner, consultant, creative, or running a family enterprise — require thoughtful planning to ensure the business remains a source of stability today and a legacy for tomorrow. We use trusts, succession planning, and strategic documents to protect the security and longevity of your business while you focus on running it.</p>
+        <div class="btn-row" style="margin-top:24px"><a class="btn" href="book.html">Book a free call</a></div>
+      </div>
+      <div class="service-list">
+        <article class="service-item"><h3>Business Trusts</h3><p>Trusts can provide privacy and liability protection while helping structure ownership and the future transfer of your business. We work with you to determine whether a trust structure makes sense for your business and draft the documents to carry it out.</p></article><article class="service-item"><h3>Succession Planning</h3><p>Plan for the future of your business so that it can become a meaningful part of your legacy. Whether you intend to pass it to a family member, a trusted employee, or wind it down on your own terms, a succession plan ensures the transition happens the way you intend.</p></article><article class="service-item"><h3>Business Power of Attorney</h3><p>Ensure your business can keep running even when you are unable to run it. A business power of attorney designates a trusted individual to make financial and operational decisions on behalf of your business if you become incapacitated — protecting your clients, employees, and income.</p></article>
+        <div class="callout"><strong>Your business is your legacy.</strong> Too many closely held businesses are lost — to illness, to family conflict, to a lack of planning — when a clear succession plan could have preserved everything. We help entrepreneurs build businesses that outlast them.</div>
+      </div>
+    </div>
+  </section>
+  <section class="section section-pale" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="section-head"><p class="eyebrow">How We Work</p><h2 id="how-h">Every plan begins with <em>listening.</em></h2></div>
+      <ol class="steps">
+        <li class="step"><span class="n">1</span><h3>Consultation</h3><p>We begin by getting to know you — your family, your goals, your concerns, and your life. No templates. No assumptions.</p></li><li class="step"><span class="n">2</span><h3>Custom Drafting</h3><p>Every document is drafted specifically for you — your circumstances, your family structure, your assets, and your wishes.</p></li><li class="step"><span class="n">3</span><h3>Plain-Language Review</h3><p>We walk through every document together using plain-language summaries and visuals so you understand exactly what you are signing.</p></li><li class="step"><span class="n">4</span><h3>Supervised Execution</h3><p>We oversee the signing and notarization process, provide polished hard copies, digital storage guidance, and clear next steps.</p></li>
+      </ol>
+    </div>
+  </section>
 
+  <section class="section section-white" id="life-stages" aria-labelledby="life-h">
+    <div class="wrap">
+      <div class="section-head"><p class="eyebrow">Generational &amp; Life-Stage Guidance</p><h2 id="life-h">Because planning is not <em>one-size-fits-all.</em></h2></div>
+      <div class="grid-3">
+        <article class="life-card"><h3>Young Adults</h3><ul class="chip-list"><li>Healthcare Proxy</li><li>HIPAA Release</li><li>Digital Assets</li><li>Power of Attorney</li></ul><p>Planning for independence, early wealth-building, and first major life decisions. Young adults are often the most overlooked — and the most in need of basic protections.</p></article><article class="life-card"><h3>Independent Adults</h3><ul class="chip-list"><li>Chosen Family</li><li>Charitable Giving</li><li>Pet Planning</li><li>Digital Privacy</li></ul><p>Adults who are not partnered, not married, or not parenting — including those with chosen family or nontraditional networks — often have the most urgent planning needs and the fewest default protections.</p></article><article class="life-card"><h3>Growing Families</h3><ul class="chip-list"><li>Guardianship</li><li>Blended Families</li><li>LGBTQ+ Planning</li><li>Non-Bio Parents</li></ul><p>Families in all forms — blended, chosen, LGBTQ+, single-parent, co-parenting. Guardianship planning and protection for every child, regardless of family structure.</p></article><article class="life-card"><h3>Midlife Adults</h3><ul class="chip-list"><li>Pre-Retirement</li><li>Business Succession</li><li>Second Marriages</li><li>Aging Parents</li></ul><p>Adults balancing caregiving for aging parents while planning for retirement. Often the most complex stage — with the most to protect and the most people depending on a plan.</p></article><article class="life-card"><h3>Elders</h3><ul class="chip-list"><li>Long-Term Care</li><li>Medicaid Planning</li><li>Irrevocable Trusts</li><li>Advance Directives</li></ul><p>Planning that preserves dignity, autonomy, and long-term security. From proactive retirement planning to crisis Medicaid strategy — we meet elders wherever they are in the process.</p></article><article class="life-card"><h3>Entrepreneurs</h3><ul class="chip-list"><li>Business Trusts</li><li>Succession Planning</li><li>Asset Protection</li><li>Legacy Transfer</li></ul><p>Solo practitioners, multigenerational business owners, and first-generation entrepreneurs building something that lasts. Your business deserves a plan as intentional as the work you put into building it.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band" aria-label="Book a call">
+    <div class="wrap">
       <div>
-        <div class="service-items">
-
-          <div class="service-item">
-            <div class="service-item-left">
-              <h3 class="service-item-name">Will</h3>
-              <p class="service-item-desc">
-                A legally binding document that directs how your assets are distributed,
-                names guardians for minor children, and designates an executor to carry
-                out your wishes. Every will we draft is tailored to your family structure,
-                assets, and long-term goals — never a template.
-              </p>
-            </div>
-            <div class="service-item-right"><span class="service-tag-vertical">Estate Planning</span></div>
-          </div>
-
-          <div class="service-item">
-            <div class="service-item-left">
-              <h3 class="service-item-name">Trust</h3>
-              <p class="service-item-desc">
-                Trust instruments designed for your unique circumstances — whether you
-                need to protect assets for minor children, plan for a blended family,
-                provide for a loved one with special needs, or maintain privacy in the
-                transfer of your estate. We explain every provision in plain language.
-              </p>
-            </div>
-            <div class="service-item-right"><span class="service-tag-vertical">Estate Planning</span></div>
-          </div>
-
-          <div class="service-item">
-            <div class="service-item-left">
-              <h3 class="service-item-name">Power of Attorney</h3>
-              <p class="service-item-desc">
-                Designating a trusted individual to manage your financial and legal
-                affairs if you are unable to do so. A durable power of attorney ensures
-                that your bills get paid, your accounts are managed, and your affairs
-                are handled by someone you choose — not the court.
-              </p>
-            </div>
-            <div class="service-item-right"><span class="service-tag-vertical">Estate Planning</span></div>
-          </div>
-
-          <div class="service-item">
-            <div class="service-item-left">
-              <h3 class="service-item-name">Healthcare Proxy &amp; Advance Directive</h3>
-              <p class="service-item-desc">
-                Clear, legally binding instructions about your medical care and who will
-                speak for you in the event of incapacity. These documents ensure your
-                healthcare decisions are honored and your chosen decision-maker is
-                empowered to act on your behalf.
-              </p>
-            </div>
-            <div class="service-item-right"><span class="service-tag-vertical">Estate Planning</span></div>
-          </div>
-
-          <div class="service-item">
-            <div class="service-item-left">
-              <h3 class="service-item-name">Guardianship Planning</h3>
-              <p class="service-item-desc">
-                Make the intentional choice now about who will care for your children if
-                a crisis were to occur. Guardianship planning provides the peace of mind
-                that your child will be physically cared for by a person you trust and
-                financially supported to maintain their quality of life. Essential for
-                anyone with minor children.
-              </p>
-            </div>
-            <div class="service-item-right"><span class="service-tag-vertical">Estate Planning</span></div>
-          </div>
-
-        </div>
-
-        <div class="service-highlight">
-          <p>
-            <strong>Every estate planning package includes:</strong> supervised execution,
-            polished hard copies of all documents, plain-language written summaries and
-            diagrams, digital storage guidance, and a clear plan for next steps.
-            Even the simplest will package is delivered with the tools to make it usable.
-          </p>
-        </div>
+        <h2>Ready to build a plan that <em>actually fits your life?</em></h2>
+        <p>Schedule a consultation with Kimberly — available via video conference to clients across New York and New Jersey. Every consultation begins with listening.</p>
       </div>
-
-    </div>
-  </section>
-
-
-  <!-- ══════════════════════════════════════════
-       02 — ELDER LAW
-  ══════════════════════════════════════════ -->
-  <section class="service-section dark-section fade-in" id="elder-law" aria-label="Elder law services">
-    <div class="service-section-inner">
-
-      <div class="service-section-header">
-        <div class="service-section-num">02</div>
-        <h2 class="service-section-name">Elder<br><em>Law</em></h2>
-        <p class="service-section-intro">
-          Highly specialized services to ensure elders make choices that uphold
-          their dignity, care, and the security they have worked their whole lives for.
-          Whether you are just entering retirement or facing an immediate need for
-          long-term care, we provide expert planning tools to support you through
-          this stage in life.
-        </p>
-        <a href="index.html#contact" class="service-cta-link">Schedule a consultation →</a>
-      </div>
-
-      <div>
-        <div class="service-items">
-
-          <div class="service-item">
-            <div class="service-item-left">
-              <h3 class="service-item-name">Irrevocable Trust</h3>
-              <p class="service-item-desc">
-                Through careful legal guidance and well-crafted trust documents, we
-                provide your family with the foundation needed to secure long-term care
-                in the future without sacrificing the assets you have spent a lifetime
-                building. Irrevocable trusts are a cornerstone of long-term Medicaid
-                planning when done early.
-              </p>
-            </div>
-            <div class="service-item-right"><span class="service-tag-vertical">Elder Law</span></div>
-          </div>
-
-          <div class="service-item">
-            <div class="service-item-left">
-              <h3 class="service-item-name">Crisis Medicaid Planning</h3>
-              <p class="service-item-desc">
-                When long-term care is needed now and a plan is not yet in place,
-                strategic use of Medicaid annuities, spend-downs, and gifting can
-                expedite Medicaid eligibility and preserve assets whenever possible.
-                We support families navigating this process under pressure with clarity
-                and expertise.
-              </p>
-            </div>
-            <div class="service-item-right"><span class="service-tag-vertical">Elder Law</span></div>
-          </div>
-
-          <div class="service-item">
-            <div class="service-item-left">
-              <h3 class="service-item-name">Healthcare Proxy &amp; Advance Directives</h3>
-              <p class="service-item-desc">
-                Make choices about what happens to you and who calls the shots in the
-                event of incapacitation. These documents are often the first and most
-                important step in elder law planning — ensuring your medical wishes are
-                honored and your chosen decision-maker is legally empowered to act.
-              </p>
-            </div>
-            <div class="service-item-right"><span class="service-tag-vertical">Elder Law</span></div>
-          </div>
-
-          <div class="service-item">
-            <div class="service-item-left">
-              <h3 class="service-item-name">Pour-Over Will</h3>
-              <p class="service-item-desc">
-                A safeguard that ensures any assets not already titled in your trust
-                are transferred into it upon your passing — so nothing falls outside
-                your plan. Typically used alongside a trust as part of a comprehensive
-                elder law strategy.
-              </p>
-            </div>
-            <div class="service-item-right"><span class="service-tag-vertical">Elder Law</span></div>
-          </div>
-
-        </div>
-
-        <div class="service-highlight">
-          <p>
-            <strong>Planning early makes the biggest difference.</strong> The earlier
-            long-term care planning begins, the more options are available to protect
-            your assets and ensure Medicaid eligibility. We also support families who
-            are already in crisis — providing the tools and strategies needed to act
-            quickly and protect what remains.
-          </p>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-
-  <!-- ══════════════════════════════════════════
-       03 — SMALL BUSINESS PLANNING
-  ══════════════════════════════════════════ -->
-  <section class="service-section fade-in" id="small-business" aria-label="Small business planning services">
-    <div class="service-section-inner">
-
-      <div class="service-section-header">
-        <div class="service-section-num">03</div>
-        <h2 class="service-section-name">Small Business<br><em>Planning</em></h2>
-        <p class="service-section-intro">
-          Closely held businesses — whether you are a solo practitioner, consultant,
-          creative, or running a family enterprise — require thoughtful planning to
-          ensure the business remains a source of stability today and a legacy for
-          tomorrow. We use trusts, succession planning, and strategic documents to
-          protect the security and longevity of your business while you focus on
-          running it.
-        </p>
-        <a href="index.html#contact" class="service-cta-link">Schedule a consultation →</a>
-      </div>
-
-      <div>
-        <div class="service-items">
-
-          <div class="service-item">
-            <div class="service-item-left">
-              <h3 class="service-item-name">Business Trusts</h3>
-              <p class="service-item-desc">
-                Trusts can provide privacy and liability protection while helping
-                structure ownership and the future transfer of your business. We work
-                with you to determine whether a trust structure makes sense for your
-                business and draft the documents to carry it out.
-              </p>
-            </div>
-            <div class="service-item-right"><span class="service-tag-vertical">Business Planning</span></div>
-          </div>
-
-          <div class="service-item">
-            <div class="service-item-left">
-              <h3 class="service-item-name">Succession Planning</h3>
-              <p class="service-item-desc">
-                Plan for the future of your business so that it can become a meaningful
-                part of your legacy. Whether you intend to pass it to a family member,
-                a trusted employee, or wind it down on your own terms, a succession plan
-                ensures the transition happens the way you intend.
-              </p>
-            </div>
-            <div class="service-item-right"><span class="service-tag-vertical">Business Planning</span></div>
-          </div>
-
-          <div class="service-item">
-            <div class="service-item-left">
-              <h3 class="service-item-name">Business Power of Attorney</h3>
-              <p class="service-item-desc">
-                Ensure your business can keep running even when you are unable to run it.
-                A business power of attorney designates a trusted individual to make
-                financial and operational decisions on behalf of your business if you
-                become incapacitated — protecting your clients, employees, and income.
-              </p>
-            </div>
-            <div class="service-item-right"><span class="service-tag-vertical">Business Planning</span></div>
-          </div>
-
-        </div>
-
-        <div class="service-highlight">
-          <p>
-            <strong>Your business is your legacy.</strong> Too many closely held businesses
-            are lost — to illness, to family conflict, to a lack of planning — when a
-            clear succession plan could have preserved everything. We help entrepreneurs
-            build businesses that outlast them.
-          </p>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-
-  <!-- ══════════════════════════════════════════
-       HOW WE WORK — PROCESS
-  ══════════════════════════════════════════ -->
-  <section class="process-strip fade-in" aria-label="Our process">
-    <p class="eyebrow">How We Work</p>
-    <h2 class="process-title">
-      Every plan begins with <em>listening.</em>
-    </h2>
-    <div class="process-steps">
-      <div class="process-step">
-        <div class="process-step-num">01</div>
-        <div class="process-step-name">Consultation</div>
-        <p class="process-step-desc">We begin by getting to know you — your family, your goals, your concerns, and your life. No templates. No assumptions.</p>
-      </div>
-      <div class="process-step">
-        <div class="process-step-num">02</div>
-        <div class="process-step-name">Custom Drafting</div>
-        <p class="process-step-desc">Every document is drafted specifically for you — your circumstances, your family structure, your assets, and your wishes.</p>
-      </div>
-      <div class="process-step">
-        <div class="process-step-num">03</div>
-        <div class="process-step-name">Plain-Language Review</div>
-        <p class="process-step-desc">We walk through every document together using plain-language summaries and visuals so you understand exactly what you are signing.</p>
-      </div>
-      <div class="process-step">
-        <div class="process-step-num">04</div>
-        <div class="process-step-name">Supervised Execution</div>
-        <p class="process-step-desc">We oversee the signing and notarization process, provide polished hard copies, digital storage guidance, and clear next steps.</p>
+      <div class="btn-row">
+        <a class="btn btn-light" href="book.html">Book a free 15-minute call</a>
+        <a class="btn-outline" style="border-color:#fff;color:#fff" href="tel:+12018980287">Call (201) 898-0287</a>
       </div>
     </div>
   </section>
 
+  </main>
 
-  <!-- ══════════════════════════════════════════
-       LIFE STAGE GUIDANCE
-  ══════════════════════════════════════════ -->
-  <section class="life-stage-section fade-in" id="life-stages" aria-label="Life stage planning guidance">
-    <div class="life-stage-header">
-      <p class="eyebrow">Generational &amp; Life-Stage Guidance</p>
-      <h2 class="section-title" style="margin-top:14px">
-        Because planning is not <em>one-size-fits-all.</em>
-      </h2>
-    </div>
-
-    <div class="life-stage-grid">
-
-      <div class="life-stage-card">
-        <div class="ls-gold" aria-hidden="true"></div>
-        <h3 class="ls-name">Young Adults</h3>
-        <div class="ls-tags">
-          <span class="ls-tag">Healthcare Proxy</span>
-          <span class="ls-tag">HIPAA Release</span>
-          <span class="ls-tag">Digital Assets</span>
-          <span class="ls-tag">Power of Attorney</span>
-        </div>
-        <p class="ls-desc">Planning for independence, early wealth-building, and first major life decisions. Young adults are often the most overlooked — and the most in need of basic protections.</p>
-      </div>
-
-      <div class="life-stage-card">
-        <div class="ls-gold" aria-hidden="true"></div>
-        <h3 class="ls-name">Independent Adults</h3>
-        <div class="ls-tags">
-          <span class="ls-tag">Chosen Family</span>
-          <span class="ls-tag">Charitable Giving</span>
-          <span class="ls-tag">Pet Planning</span>
-          <span class="ls-tag">Digital Privacy</span>
-        </div>
-        <p class="ls-desc">Adults who are not partnered, not married, or not parenting — including those with chosen family or nontraditional networks — often have the most urgent planning needs and the fewest default protections.</p>
-      </div>
-
-      <div class="life-stage-card">
-        <div class="ls-gold" aria-hidden="true"></div>
-        <h3 class="ls-name">Growing Families</h3>
-        <div class="ls-tags">
-          <span class="ls-tag">Guardianship</span>
-          <span class="ls-tag">Blended Families</span>
-          <span class="ls-tag">LGBTQ+ Planning</span>
-          <span class="ls-tag">Non-Bio Parents</span>
-        </div>
-        <p class="ls-desc">Families in all forms — blended, chosen, LGBTQ+, single-parent, co-parenting. Guardianship planning and protection for every child, regardless of family structure.</p>
-      </div>
-
-      <div class="life-stage-card">
-        <div class="ls-gold" aria-hidden="true"></div>
-        <h3 class="ls-name">Midlife Adults</h3>
-        <div class="ls-tags">
-          <span class="ls-tag">Pre-Retirement</span>
-          <span class="ls-tag">Business Succession</span>
-          <span class="ls-tag">Second Marriages</span>
-          <span class="ls-tag">Aging Parents</span>
-        </div>
-        <p class="ls-desc">Adults balancing caregiving for aging parents while planning for retirement. Often the most complex stage — with the most to protect and the most people depending on a plan.</p>
-      </div>
-
-      <div class="life-stage-card">
-        <div class="ls-gold" aria-hidden="true"></div>
-        <h3 class="ls-name">Elders</h3>
-        <div class="ls-tags">
-          <span class="ls-tag">Long-Term Care</span>
-          <span class="ls-tag">Medicaid Planning</span>
-          <span class="ls-tag">Irrevocable Trusts</span>
-          <span class="ls-tag">Advance Directives</span>
-        </div>
-        <p class="ls-desc">Planning that preserves dignity, autonomy, and long-term security. From proactive retirement planning to crisis Medicaid strategy — we meet elders wherever they are in the process.</p>
-      </div>
-
-      <div class="life-stage-card">
-        <div class="ls-gold" aria-hidden="true"></div>
-        <h3 class="ls-name">Entrepreneurs</h3>
-        <div class="ls-tags">
-          <span class="ls-tag">Business Trusts</span>
-          <span class="ls-tag">Succession Planning</span>
-          <span class="ls-tag">Asset Protection</span>
-          <span class="ls-tag">Legacy Transfer</span>
-        </div>
-        <p class="ls-desc">Solo practitioners, multigenerational business owners, and first-generation entrepreneurs building something that lasts. Your business deserves a plan as intentional as the work you put into building it.</p>
-      </div>
-
-    </div>
-  </section>
-
-
-  <!-- ══════════════════════════════════════════
-       CTA BAND
-  ══════════════════════════════════════════ -->
-  <div class="cta-band fade-in" aria-label="Schedule a consultation">
-    <div>
-      <h2 class="cta-band-title">
-        Ready to build a plan<br>that <em>actually fits your life?</em>
-      </h2>
-      <p class="cta-band-sub">
-        Schedule a consultation with Kimberly — available via video conference to
-        clients across New York and New Jersey. Every consultation begins with listening.
-      </p>
-    </div>
-    <a href="index.html#contact" class="btn-white">Schedule a Consultation</a>
-  </div>
-
-
-  <!-- ══════════════════════════════════════════
-       FOOTER
-  ══════════════════════════════════════════ -->
   <footer class="site-footer" role="contentinfo">
-    <div class="footer-main">
-
-      <div>
-        <div class="footer-logo">
-          <svg class="footer-logo-icon" viewBox="0 0 150 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <div class="wrap">
+      <div class="footer-main">
+        <div>
+          <div class="footer-logo">
+            <svg class="footer-logo-icon" viewBox="0 0 150 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M71 150 Q70 132 72 120 Q74 110 75 104 Q76 110 78 120 Q80 132 79 150Z" fill="#9b6cd4"/>
             <path d="M56 150 Q75 146 94 150 L92 157 Q75 153 58 157Z" fill="#8b5cd4"/>
             <path d="M16 118 Q45 112 75 111 Q105 112 134 118" stroke="#9b6cd4" stroke-width="4" stroke-linecap="round" fill="none"/>
@@ -821,59 +155,55 @@
             <line x1="116" y1="136" x2="140" y2="136" stroke="#d4b87a" stroke-width="1.5" stroke-linecap="round"/>
             <circle cx="75" cy="114" r="4.5" fill="#d4b87a"/>
           </svg>
-          <div class="footer-wordmark">
-            <div class="name">Wedderburn</div>
-            <div class="rule"></div>
-            <div class="law">Law</div>
+            <div class="footer-wordmark"><div class="name">Wedderburn</div><div class="law">Law</div></div>
           </div>
+          <p>Inclusive legacy planning for every generation, every family, every individual.</p>
+          <p>Licensed in New York &amp; New Jersey. Video conferencing consultations available.</p>
         </div>
-        <p class="footer-tagline">
-          Inclusive legacy planning for every generation,
-          every family, every individual.<br><br>
-          Licensed in New York &amp; New Jersey.<br>
-          Video conferencing consultations available.
-        </p>
+        <div>
+          <p class="footer-col-title">Services</p>
+          <ul class="footer-links">
+            <li><a href="services.html#estate-planning">Estate Planning</a></li>
+            <li><a href="services.html#elder-law">Elder Law</a></li>
+            <li><a href="services.html#small-business">Small Business Planning</a></li>
+            <li><a href="services.html#life-stages">Who We Serve</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-col-title">Contact</p>
+          <ul class="footer-links">
+            <li><a href="tel:+12018980287">(201) 898-0287</a></li>
+            <li><a href="mailto:info@wedderburnlaw.com">info@wedderburnlaw.com</a></li>
+            <li><a href="book.html">Book a free call →</a></li>
+          </ul>
+          <address style="margin-top:14px">576 Central Avenue, Third Floor<br>East Orange, NJ 07018</address>
+        </div>
+        <div>
+          <p class="footer-col-title">More</p>
+          <ul class="footer-links">
+            <li><a href="about.html">About Kimberly</a></li>
+            <li><a href="blog.html">Blog</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="admin/">Firm login</a></li>
+          </ul>
+        </div>
       </div>
-
-      <div>
-        <p class="footer-col-title">Services</p>
-        <ul class="footer-links">
-          <li><a href="#estate-planning">Estate Planning</a></li>
-          <li><a href="#elder-law">Elder Law</a></li>
-          <li><a href="#small-business">Small Business Planning</a></li>
-          <li><a href="#life-stages">Life Stage Guidance</a></li>
-        </ul>
+      <div class="footer-bottom">
+        <p class="footer-copy">&copy; 2026 Wedderburn Law LLC. All rights reserved.</p>
+        <p class="footer-legal-heading">Attorney Advertising.</p>
+        <p class="footer-legal">This website is maintained by Wedderburn Law for informational purposes and constitutes
+          attorney advertising under applicable rules. The content is intended for viewers in New York and New Jersey and is not a
+          solicitation in any jurisdiction where this website or its content fails to comply with applicable laws, rules,
+          regulations, or ethical requirements.</p>
+        <p class="footer-legal"><strong>No legal advice; no attorney-client relationship.</strong> The information on this website
+          is general in nature and is not legal advice. Viewing this website, using information from it, or contacting Wedderburn Law
+          through this website, email links, forms, chat, messaging, or any other method does not create an attorney-client
+          relationship. An attorney-client relationship is formed only by a written engagement agreement signed by Wedderburn Law
+          and the client, after any required conflict checks.</p>
       </div>
-
-      <div>
-        <p class="footer-col-title">Contact</p>
-        <ul class="footer-links">
-          <li class="prominent"><a href="tel:+12018980287">(201) 898-0287</a></li>
-          <li class="prominent"><a href="mailto:info@wedderburnlaw.com">info@wedderburnlaw.com</a></li>
-          <li style="margin-top:4px"><a href="index.html#contact">Schedule a Consultation →</a></li>
-        </ul>
-        <address class="footer-address">
-          576 Central Avenue, Third Floor<br>
-          East Orange, NJ 07018
-        </address>
-      </div>
-
-      <div>
-        <p class="footer-col-title">Connect</p>
-        <ul class="footer-links">
-          <li><a href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-          <li><a href="#" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-          <li><a href="blog.html">Blog</a></li>
-          <li><a href="privacy.html">Privacy Policy</a></li>
-        </ul>
-      </div>
-
     </div>
-
-    <div class="footer-bottom" style="background:#ffffff;border-top:2px solid #5c2d91;padding:28px 48px;"><p style="font-size:12px;color:#444;margin-bottom:16px;">&copy; 2026 Wedderburn Law LLC. All rights reserved.</p><div style="border-top:0.5px solid #ddd;padding-top:16px;"><p style="font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#5c2d91;margin-bottom:10px;">Attorney Advertising.</p><p style="font-size:12px;line-height:1.8;color:#444;margin-bottom:10px;">This website is maintained by Wedderburn Law for informational purposes and constitutes attorney advertising under applicable rules. Not a solicitation where content fails to comply with applicable laws or ethical requirements.</p><p style="font-size:12px;line-height:1.8;color:#444;"><strong style="color:#1a0d30;">No legal advice; no attorney-client relationship.</strong> Contacting Wedderburn Law does not create an attorney-client relationship. A relationship is formed only by a written engagement agreement signed by both parties after required conflict checks.</p></div></div>
   </footer>
 
   <script src="js/main.js"></script>
-
 </body>
 </html>

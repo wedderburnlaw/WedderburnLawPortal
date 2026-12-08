@@ -1,99 +1,44 @@
-/* ============================================================
-   WEDDERBURN LAW — Main JavaScript
-   ============================================================ */
-
+/* WEDDERBURN LAW — menu and contact form */
 document.addEventListener('DOMContentLoaded', function () {
-
-  /* ── Mobile nav toggle ── */
   const nav = document.querySelector('.site-nav');
   const toggle = document.querySelector('.nav-toggle');
-
-  if (toggle) {
+  if (toggle && nav) {
     toggle.addEventListener('click', function () {
-      nav.classList.toggle('nav-open');
-      const isOpen = nav.classList.contains('nav-open');
-      toggle.setAttribute('aria-expanded', isOpen);
+      const open = nav.classList.toggle('nav-open');
+      toggle.setAttribute('aria-expanded', String(open));
     });
+    document.querySelectorAll('.nav-links a').forEach((a) => a.addEventListener('click', () => {
+      nav.classList.remove('nav-open'); toggle.setAttribute('aria-expanded', 'false');
+    }));
   }
 
-  /* Close mobile nav when a link is clicked */
-  document.querySelectorAll('.nav-links a').forEach(link => {
-    link.addEventListener('click', () => nav.classList.remove('nav-open'));
-  });
-
-  /* ── Active nav link on scroll ── */
-  const sections = document.querySelectorAll('section[id]');
-  const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
-
-  function setActiveLink() {
-    let current = '';
-    sections.forEach(section => {
-      const sectionTop = section.offsetTop - 100;
-      if (window.scrollY >= sectionTop) current = section.getAttribute('id');
-    });
-    navLinks.forEach(link => {
-      link.classList.remove('active');
-      if (link.getAttribute('href') === '#' + current) link.classList.add('active');
-    });
-  }
-  window.addEventListener('scroll', setActiveLink);
-
-  /* ── Fade-in on scroll ── */
-  const fadeEls = document.querySelectorAll('.fade-in');
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 });
-
-  fadeEls.forEach(el => observer.observe(el));
-
-  /* ── Contact form submission (Resend via /api/contact) ── */
   const form = document.querySelector('.contact-form');
-  if (form) {
-    form.addEventListener('submit', async function (e) {
-      e.preventDefault();
-      const btn = form.querySelector('button[type="submit"]');
-      const original = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = 'Sending…';
+  if (!form) return;
+  const status = form.querySelector('.form-status');
+  const say = (msg, kind) => { status.textContent = msg; status.className = 'form-status ' + kind; };
 
-      const payload = {
-        name: form.name.value,
-        email: form.email.value,
-        phone: form.phone.value,
-        service: form.service.value,
-        website: form.website ? form.website.value : '',
-      };
-
-      try {
-        const resp = await fetch('/api/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        const result = await resp.json().catch(() => ({}));
-
-        if (resp.ok && result.ok) {
-          btn.textContent = "Request sent — We'll be in touch.";
-          btn.style.background = '#2d6e3e';
-          form.reset();
-        } else {
-          btn.textContent = result.error || 'Something went wrong.';
-          btn.style.background = '#9b2c2c';
-          btn.disabled = false;
-          setTimeout(() => { btn.textContent = original; btn.style.background = ''; }, 4000);
-        }
-      } catch {
-        btn.textContent = 'Network error — please call (201) 898-0287.';
-        btn.style.background = '#9b2c2c';
-        btn.disabled = false;
-        setTimeout(() => { btn.textContent = original; btn.style.background = ''; }, 4000);
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const name = form.name.value.trim(), email = form.email.value.trim();
+    if (!name) { say('Please enter your name.', 'err'); form.name.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('Please enter a valid email address.', 'err'); form.email.focus(); return; }
+    const btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true; btn.textContent = 'Sending…'; say('', '');
+    try {
+      const resp = await fetch('/api/contact', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, phone: form.phone.value, service: form.service.value, website: form.website ? form.website.value : '' }),
+      });
+      const result = await resp.json().catch(() => ({}));
+      if (resp.ok && result.ok) {
+        form.reset();
+        say("Thank you — your message was sent. We'll be in touch within one business day.", 'ok');
+      } else {
+        say((result.error || 'Something went wrong.') + ' You can also call (201) 898-0287.', 'err');
       }
-    });
-  }
-
+    } catch {
+      say('We could not send your message. Please call (201) 898-0287.', 'err');
+    }
+    btn.disabled = false; btn.textContent = 'Send message';
+  });
 });
