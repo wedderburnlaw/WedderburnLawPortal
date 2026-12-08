@@ -1,6 +1,6 @@
 // GET /api/availability?type=slug&from=YYYY-MM-DD&to=YYYY-MM-DD[&b=bookingId&t=token]
 // Open start times (UTC) for a meeting type. With b & t, the caller's own booking is ignored (for rescheduling).
-import { db } from './_lib/firebase.js';
+import { db, requireAdmin } from './_lib/firebase.js';
 import { json } from './_lib/http.js';
 import { getSettings, getTypeBySlug, openSlots } from './_lib/scheduling.js';
 import { addDays, nyDate } from './_lib/time.js';
@@ -13,6 +13,9 @@ export default async function handler(req, res) {
   try {
     const type = await getTypeBySlug(String(q.type || ''));
     if (!type || !type.active) return json(res, 404, { error: 'This meeting type is not available.' });
+    if (type.bookingMode === 'office' && !(req.headers.authorization && (await requireAdmin(req)))) {
+      return json(res, 404, { error: 'This meeting is scheduled by our office. Please call (201) 898-0287.' });
+    }
     const from = ymd(q.from) || nyDate();
     let to = ymd(q.to) || addDays(from, 34);
     if (to > addDays(from, 42)) to = addDays(from, 42);

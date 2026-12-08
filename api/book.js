@@ -1,7 +1,9 @@
 // POST /api/book — book a meeting.
 // { type: slug, start: ISO, timezone, name, email, phone, locationIndex, answers: {questionId: value}, website (honeypot) }
+// From the dashboard (admin sign-in): also { sendEmail, notes, anyTime } — office-only meeting types can only be
+// booked this way; anyTime = the office chose a time outside the usual hours (other appointments still can't overlap).
 import crypto from 'node:crypto';
-import { db, FieldValue, logActivity } from './_lib/firebase.js';
+import { db, FieldValue, logActivity, requireAdmin } from './_lib/firebase.js';
 import { json, body, clean, isEmail, digits } from './_lib/http.js';
 import { getSettings, getTypeBySlug, openSlots, bookingTimes, createOutlookEvent, locationText } from './_lib/scheduling.js';
 import { checkFreeInTx, sendNewBookingMail } from './_lib/booking-core.js';
@@ -12,8 +14,13 @@ export default async function handler(req, res) {
   const b = body(req);
   if (b.website) return json(res, 200, { ok: true });
 
+  const admin = req.headers.authorization ? await requireAdmin(req) : null;
+  if (req.headers.authorization && !admin) return json(res, 403, { error: 'Not allowed' });
+
   const type = await getTypeBySlug(clean(b.type, 100)).catch(() => null);
-  if (!type || !type.active) return json(res, 404, { error: 'This meeting type is not available.' });
+  if (!type || (!type.active && !admin)) return json(res, 404, { error: 'This meeting type is not available.' });
+  if (type.bookingMode === 'office' && !admin) return json(res, 404, { error: 'This meeting is scheduled by our office. Please call (201) 898-0287.' });
+  const anyTime = Boolean(admin && b.anyTime);
 
   const startMs = Date.parse(b.start);
   if (!startMs) return json(res, 400, { error: 'Please choose a time.' });
@@ -24,7 +31,8 @@ export default async function handler(req, res) {
     timezone: isValidTz(b.timezone) ? b.timezone : TZ,
   };
   if (!invitee.name) return json(res, 400, { error: 'Please enter your name.' });
-  if (!isEmail(invitee.email)) return json(res, 400, { error: 'Please check your email address.' });
+  if (invitee.email ? !isEmail(invitee.email) : !admin) return json(res, 400, { error: 'Please check the email address.' });
+  if (!invitee.email && digits(invitee.phone).length < 10) return json(res, 400, { error: 'Please give an email address or a phone number.' });
 
   const li = Number.isInteger(b.locationIndex) ? b.locationIndex : parseInt(b.locationIndex, 10) || 0;
   const loc = type.locations[li];
@@ -35,7 +43,7 @@ export default async function handler(req, res) {
   const answersLabeled = {};
   for (const q of type.questions) {
     const v = clean(b.answers?.[q.id], q.type === 'textarea' ? 3000 : 300);
-    if (q.required && !v) return json(res, 400, { error: `Please answer: ${q.label}` });
+    if (q.required && !v && !admin) return json(res, 400, { error: `Please answer: ${q.label}` });
     if (q.type === 'select' && v && !(q.options || []).includes(v)) return json(res, 400, { error: `Please choose an answer for: ${q.label}` });
     if (v) { answers[q.id] = v; answersLabeled[q.label] = v; }
   }
@@ -44,7 +52,8 @@ export default async function handler(req, res) {
   const times = bookingTimes(type, new Date(startMs).toISOString());
 
   // 1) Is the time open (hours, notice, Outlook, other bookings, daily limit)?
-  try {
+  //    Skipped when the office deliberately picks a time outside the usual hours.
+  if (!anyTime) try {
     const { slots } = await openSlots(type, settings, times.localDate, times.localDate);
     if (!slots.includes(times.start)) return json(res, 409, { error: 'Sorry — that time is no longer available. Please choose another time.' });
   } catch (err) {
@@ -68,7 +77,9 @@ export default async function handler(req, res) {
     remindersSent: {},
     token: crypto.randomBytes(18).toString('base64url'),
     sequence: 0,
-    source: 'website',
+    source: admin ? 'office' : 'website',
+    bookedBy: admin || null,
+    hostNotes: admin ? clean(b.notes, 3000) : '',
     outlookEventId: null, joinUrl: null,
   };
   let error;
@@ -104,15 +115,16 @@ export default async function handler(req, res) {
     outlookError: booking.outlookError || null,
   });
 
-  await db().collection('contacts').doc(invitee.email).set({
+  if (invitee.email) await db().collection('contacts').doc(invitee.email).set({
     name: invitee.name, email: invitee.email, phone: invitee.phone, lastSeen: FieldValue.serverTimestamp(),
     bookingCount: FieldValue.increment(1),
   }, { merge: true });
-  await logActivity({ action: 'booking.created', by: invitee.email, bookingId: ref.id, details: `${type.name} — ${times.localDate}` });
+  await logActivity({ action: 'booking.created', by: admin || invitee.email, bookingId: ref.id, details: `${type.name} — ${times.localDate}${admin ? ' (booked by office)' : ''}` });
 
-  // 4) Emails.
-  const mail = await sendNewBookingMail(booking);
-  await ref.update({ confirmation: mail.ok ? 'sent' : 'failed' });
+  // 4) Emails (the office can choose not to email the client, and a client may have no email).
+  const tellClient = Boolean(invitee.email) && (!admin || b.sendEmail !== false);
+  const mail = await sendNewBookingMail(booking, { tellClient, tellFirm: !admin });
+  await ref.update({ confirmation: tellClient ? (mail.ok ? 'sent' : 'failed') : 'skipped' });
 
-  return json(res, 200, { ok: true, id: ref.id, token: booking.token, start: booking.start, end: booking.end, locationText: booking.locationText, joinUrl: booking.joinUrl, emailed: mail.ok });
+  return json(res, 200, { ok: true, id: ref.id, token: booking.token, start: booking.start, end: booking.end, locationText: booking.locationText, joinUrl: booking.joinUrl, emailed: tellClient && mail.ok });
 }

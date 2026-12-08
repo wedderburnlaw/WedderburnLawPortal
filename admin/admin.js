@@ -17,7 +17,7 @@ const TZ = 'America/New_York';
 const DAYS = [['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'], ['sat', 'Saturday'], ['sun', 'Sunday']];
 const REMINDERS = [[10080, '1 week before'], [2880, '2 days before'], [1440, '1 day before'], [240, '4 hours before'], [60, '1 hour before'], [15, '15 minutes before']];
 const LOC_KINDS = [['in_person', 'In person'], ['zoom', 'Zoom (your meeting link)'], ['teams', 'Microsoft Teams (link made automatically)'], ['phone_invitee', 'Phone — you call the client'], ['phone_host', 'Phone — client calls you'], ['custom', 'Other']];
-const views = ['signin', 'bookings', 'types', 'type', 'settings', 'inquiries', 'email', 'activity'];
+const views = ['signin', 'bookings', 'newbooking', 'types', 'type', 'settings', 'inquiries', 'email', 'activity'];
 
 let auth, db, me = null;
 let types = [];          // [{id, ...}]
@@ -28,7 +28,7 @@ let when = 'upcoming';
 /* ── helpers ── */
 function show(view) {
   views.forEach((v) => { $(`view-${v}`).hidden = v !== view; });
-  const tab = view === 'type' ? 'types' : view;
+  const tab = view === 'type' ? 'types' : view === 'newbooking' ? 'bookings' : view;
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   window.scrollTo(0, 0);
 }
@@ -58,6 +58,13 @@ async function copy(text, what) {
 async function api(path, payload) {
   const token = await auth.currentUser.getIdToken();
   const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(payload) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  return data;
+}
+async function apiGet(path) {
+  const token = await auth.currentUser.getIdToken();
+  const res = await fetch(path, { headers: { Authorization: `Bearer ${token}` } });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
   return data;
@@ -279,6 +286,97 @@ $('bookings-list').addEventListener('change', async (e) => {
   } catch (err) { toast(`Could not save notes: ${err.message}`); }
 });
 
+const modeOf = (t) => t.bookingMode || (t.hidden ? 'link' : 'public');
+const modeLabel = (t) => ({ public: 'Public', link: 'Link only', office: 'Office books' }[modeOf(t)]);
+
+/* ── Book for a client ── */
+let nbSlot = null;
+const tzDay = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date(iso));
+function nbType() { return types.find((t) => t.id === $('nb-type').value); }
+async function openNewBooking(typeId) {
+  if (!types.length) await loadCommon();
+  show('newbooking');
+  const f = $('nb-form');
+  f.reset();
+  $('nb-msg').textContent = '';
+  $('nb-type').innerHTML = types.filter((t) => t.active !== false).map((t) => `<option value="${t.id}">${esc(t.name)} (${t.durationMin} min)</option>`).join('');
+  if (typeId) $('nb-type').value = typeId;
+  $('nb-date').value = tzDay(new Date(Date.now() + 864e5).toISOString());
+  nbTypeChanged();
+}
+function nbTypeChanged() {
+  const t = nbType();
+  if (!t) return;
+  const locNames = { in_person: (l) => [l.label || 'In person', l.address].filter(Boolean).join(' — '), zoom: () => 'Zoom', teams: () => 'Microsoft Teams (link made automatically)', phone_invitee: () => 'Phone — we call the client', phone_host: (l) => `Phone — client calls ${l.number || 'us'}`, custom: (l) => l.label || 'Other' };
+  $('nb-loc').innerHTML = (t.locations || []).map((l, i) => `<option value="${i}">${esc((locNames[l.kind] || locNames.custom)(l))}</option>`).join('');
+  $('nb-questions').innerHTML = (t.questions || []).map((q) => q.type === 'select'
+    ? `<label class="wide">${esc(q.label)}<select data-q="${esc(q.id)}"><option value=""></option>${(q.options || []).map((o) => `<option>${esc(o)}</option>`).join('')}</select></label>`
+    : `<label class="wide">${esc(q.label)}${q.type === 'textarea' ? `<textarea data-q="${esc(q.id)}" rows="3"></textarea>` : `<input data-q="${esc(q.id)}">`}</label>`).join('');
+  nbLoadTimes();
+}
+async function nbLoadTimes() {
+  nbSlot = null;
+  const any = $('nb-any').checked;
+  $('nb-custom').hidden = !any;
+  const box = $('nb-times');
+  if (any) { box.innerHTML = '<p>Choose a start time below. Other appointments still can’t overlap it.</p>'; return; }
+  const t = nbType();
+  const d = $('nb-date').value;
+  if (!t || !d) { box.innerHTML = ''; return; }
+  box.innerHTML = '<p>Checking open times…</p>';
+  try {
+    const r = await apiGet(`/api/availability?type=${encodeURIComponent(t.slug)}&from=${d}&to=${d}`);
+    const slots = r.slots.filter((s) => tzDay(s) === d);
+    box.innerHTML = slots.length
+      ? slots.map((s) => `<button type="button" data-slot="${s}">${esc(timeLabel(s))}</button>`).join('')
+      : '<p>No open times that day for this meeting type. Pick another date, or tick “Pick any time”.</p>';
+  } catch (err) { box.innerHTML = `<p>${esc(err.message)}</p>`; }
+}
+$('nb-type').addEventListener('change', nbTypeChanged);
+$('nb-date').addEventListener('change', nbLoadTimes);
+$('nb-any').addEventListener('change', nbLoadTimes);
+$('nb-times').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-slot]');
+  if (!b) return;
+  nbSlot = b.dataset.slot;
+  $('nb-times').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+});
+$('new-booking').addEventListener('click', () => openNewBooking());
+$('nb-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const msg = $('nb-msg');
+  msg.textContent = '';
+  const t = nbType();
+  let start = nbSlot;
+  if ($('nb-any').checked) {
+    const tm = f.elements.time.value;
+    if (!tm || !f.elements.date.value) { msg.textContent = 'Choose a date and start time.'; return; }
+    // New York wall-clock → UTC (the server double-checks)
+    const guess = new Date(`${f.elements.date.value}T${tm}:00Z`);
+    const off = new Date(guess.toLocaleString('en-US', { timeZone: TZ })) - new Date(guess.toLocaleString('en-US', { timeZone: 'UTC' }));
+    start = new Date(guess.getTime() - off).toISOString();
+  }
+  if (!start) { msg.textContent = 'Choose a time.'; return; }
+  if (!f.elements.name.value.trim()) { msg.textContent = 'Enter the client’s name.'; return; }
+  if (!f.elements.email.value.trim() && f.elements.phone.value.replace(/\D/g, '').length < 10) { msg.textContent = 'Enter an email address or a phone number.'; return; }
+  const answers = Object.fromEntries([...$('nb-questions').querySelectorAll('[data-q]')].map((x) => [x.dataset.q, x.value.trim()]));
+  const btn = f.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    const r = await api('/api/book', {
+      type: t.slug, start, timezone: TZ, name: f.elements.name.value.trim(), email: f.elements.email.value.trim(), phone: f.elements.phone.value.trim(),
+      locationIndex: Number(f.elements.location.value || 0), answers, notes: f.elements.notes.value.trim(),
+      sendEmail: f.elements.sendEmail.checked, anyTime: $('nb-any').checked,
+    });
+    toast(r.emailed ? 'Booked. The client was emailed a confirmation.' : 'Booked.');
+    when = 'upcoming';
+    loadBookings();
+  } catch (err) {
+    msg.textContent = err.message;
+  } finally { btn.disabled = false; }
+});
+
 /* ── Meeting types list ── */
 async function loadTypes() {
   show('types');
@@ -302,11 +400,11 @@ async function loadTypes() {
       <h2>${esc(t.name)}</h2>
       <div class="line">${t.durationMin} min · ${esc(locShort(t))}</div>
       <div class="line">${esc(dayShort(t))}</div>
-      <div class="tags">${t.active === false ? pill('Off', 'grey') : pill('On', 'green')}${t.hidden ? pill('Secret link', 'gold') : ''}${warn}${warn2}</div>
+      <div class="tags">${t.active === false ? pill('Off', 'grey') : pill('On', 'green')}${pill(modeLabel(t), modeOf(t) === 'public' ? '' : 'gold')}${warn}${warn2}</div>
       <div class="row">
         <button class="ad-link" data-tact="edit" data-id="${t.id}">Edit</button>
-        <button class="ad-link" data-tact="copy" data-id="${t.id}">Copy link</button>
-        <a class="ad-link" href="${esc(bookLink(t))}" target="_blank" rel="noopener">Open</a>
+        ${modeOf(t) === 'office' ? `<button class="ad-link" data-tact="book" data-id="${t.id}">Book for a client</button>` : `<button class="ad-link" data-tact="copy" data-id="${t.id}">Copy link</button>
+        <a class="ad-link" href="${esc(bookLink(t))}" target="_blank" rel="noopener">Open</a>`}
         <button class="ad-link" data-tact="toggle" data-id="${t.id}">${t.active === false ? 'Turn on' : 'Turn off'}</button>
       </div></article>`;
   }).join('')}</div>`;
@@ -317,6 +415,7 @@ $('types-list').addEventListener('click', async (e) => {
   const t = types.find((x) => x.id === b.dataset.id);
   if (b.dataset.tact === 'edit') return openType(t);
   if (b.dataset.tact === 'copy') return copy(bookLink(t), 'Booking link');
+  if (b.dataset.tact === 'book') return openNewBooking(t.id);
   if (b.dataset.tact === 'toggle') {
     await updateDoc(doc(db, 'meetingTypes', t.id), { active: t.active === false, updatedAt: serverTimestamp(), updatedBy: me });
     await log('type.toggled', `${t.name}: ${t.active === false ? 'on' : 'off'}`);
@@ -473,7 +572,7 @@ function openType(t) {
   f.reset();
   $('type-msg').textContent = '';
   $('type-title').textContent = t ? `Edit: ${t.name}` : 'New meeting type';
-  const v = t || { durationMin: 30, color: '#5c2d91', active: true, hidden: false, bufferBeforeMin: 0, bufferAfterMin: 15, incrementMin: 30, minNoticeMin: 1440, windowDays: 60, reminders: [1440, 60], sortOrder: types.length, locations: [{ kind: 'zoom', url: '' }], schedule: Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri'].map((d) => [d, [{ start: '09:00', end: '17:00' }]])) };
+  const v = t || { durationMin: 30, color: '#5c2d91', active: true, bookingMode: 'office', bufferBeforeMin: 0, bufferAfterMin: 15, incrementMin: 30, minNoticeMin: 1440, windowDays: 60, reminders: [1440, 60], sortOrder: types.length, locations: [{ kind: 'zoom', url: '' }], schedule: Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri'].map((d) => [d, [{ start: '09:00', end: '17:00' }]])) };
   f.elements.name.value = v.name || '';
   f.elements.slug.value = v.slug || '';
   f.elements.slug.dataset.touched = t ? '1' : '';
@@ -482,7 +581,7 @@ function openType(t) {
   f.elements.color.value = /^#[0-9a-f]{6}$/i.test(v.color || '') ? v.color : '#5c2d91';
   f.elements.sortOrder.value = v.sortOrder ?? 0;
   f.elements.active.checked = v.active !== false;
-  f.elements.hidden.checked = Boolean(v.hidden);
+  f.elements.bookingMode.value = v.bookingMode || (v.hidden ? 'link' : 'public');
   f.elements.bufferBeforeMin.value = v.bufferBeforeMin ?? 0;
   f.elements.bufferAfterMin.value = v.bufferAfterMin ?? 0;
   f.elements.incrementMin.value = String(v.incrementMin ?? 30);
@@ -527,7 +626,8 @@ $('type-form').addEventListener('submit', async (e) => {
     color: f.elements.color.value,
     sortOrder: num('sortOrder', 0),
     active: f.elements.active.checked,
-    hidden: f.elements.hidden.checked,
+    bookingMode: f.elements.bookingMode.value,
+    hidden: f.elements.bookingMode.value !== 'public',
     locations: readLocs(),
     schedule: readWeek(),
     dateOverrides: readOverrides(),
@@ -697,7 +797,7 @@ async function loadActivity() {
 }
 
 /* ── navigation ── */
-const loaders = { bookings: loadBookings, types: loadTypes, settings: loadSettings, inquiries: loadInquiries, email: loadEmailLog, activity: loadActivity };
+const loaders = { newbooking: () => openNewBooking(), bookings: loadBookings, types: loadTypes, settings: loadSettings, inquiries: loadInquiries, email: loadEmailLog, activity: loadActivity };
 $('tabs').addEventListener('click', (e) => {
   const t = e.target.closest('button[data-tab]');
   if (t) loaders[t.dataset.tab]().catch((err) => toast(`Could not load: ${err.message}`));

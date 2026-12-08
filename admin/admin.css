@@ -202,3 +202,9 @@ body { background: var(--cream); font-size: 17px; }
 .ad-email-form input:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 3px var(--purple-pale); }
 .ad-signin .ad-msg { color: #9b2c2c; font-size: 16px; margin: 14px 0 0; }
 .ad-signin .ad-msg.ok { color: #2d6e3e; }
+
+/* Book for a client */
+.nb-times { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.nb-times button { font-family: var(--font-body); font-size: 17px; min-height: 48px; padding: 8px 16px; border: 1.5px solid var(--purple-border); background: var(--white); color: var(--purple); }
+.nb-times button.on { background: var(--purple); color: var(--white); border-color: var(--purple); }
+.nb-times p { font-size: 16px; color: var(--text-muted); }

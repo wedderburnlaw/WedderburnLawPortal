@@ -32,6 +32,8 @@ export function normalizeType(id, t) {
     durationMin: Number(t.durationMin) || 30,
     color: t.color || '#5c2d91',
     active: t.active !== false,
+    // Who can book: 'public' (listed on the booking page), 'link' (anyone with the link), 'office' (staff only)
+    bookingMode: ['public', 'link', 'office'].includes(t.bookingMode) ? t.bookingMode : (t.hidden ? 'link' : 'public'),
     hidden: Boolean(t.hidden),
     locations: Array.isArray(t.locations) && t.locations.length ? t.locations : [{ kind: 'phone_invitee' }],
     schedule: t.schedule || {},

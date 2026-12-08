@@ -24,7 +24,7 @@ export default async function handler(req, res) {
   const summary = { sent: 0, failed: 0, skipped: 0, intervalMin: interval };
   for (const doc of snap.docs) {
     const b = { id: doc.id, ...doc.data() };
-    if (b.status !== 'confirmed') continue;
+    if (b.status !== 'confirmed' || !b.invitee?.email) continue;
     const startMs = Date.parse(b.start);
     // Reminders shorter than the run interval can't be timed properly; on a daily run only the
     // longest such reminder is sent (as a "your appointment is tomorrow" note).

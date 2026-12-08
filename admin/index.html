@@ -55,6 +55,7 @@
     <section id="view-bookings" hidden>
       <div class="ad-head">
         <h1>Appointments</h1>
+        <button type="button" class="btn-primary" id="new-booking">Book for a client</button>
         <div class="ad-seg" role="group" aria-label="Show">
           <button type="button" data-when="upcoming" class="on">Upcoming</button>
           <button type="button" data-when="past">Past</button>
@@ -63,6 +64,46 @@
       </div>
       <div class="ad-stats" id="booking-stats"></div>
       <div id="bookings-list"></div>
+    </section>
+
+    <!-- Book for a client -->
+    <section id="view-newbooking" hidden>
+      <div class="ad-head">
+        <h1>Book for a client</h1>
+        <button type="button" class="ad-link" data-go="bookings">← Back to appointments</button>
+      </div>
+      <form id="nb-form" class="ad-editor" novalidate>
+        <fieldset class="ad-card">
+          <legend>Meeting</legend>
+          <div class="ad-form">
+            <label class="wide">Meeting type<select name="type" id="nb-type"></select></label>
+            <label>Date<input type="date" name="date" id="nb-date" /></label>
+            <label class="ad-check" style="align-self:end"><input type="checkbox" name="anyTime" id="nb-any" /> Pick any time (outside usual hours)</label>
+          </div>
+          <div id="nb-times" class="nb-times" aria-live="polite"></div>
+          <div class="ad-form" id="nb-custom" hidden>
+            <label>Start time<input type="time" name="time" step="300" /></label>
+          </div>
+          <div class="ad-form">
+            <label class="wide">Where<select name="location" id="nb-loc"></select></label>
+          </div>
+        </fieldset>
+        <fieldset class="ad-card">
+          <legend>Client</legend>
+          <div class="ad-form">
+            <label class="wide">Full name<input name="name" required maxlength="120" /></label>
+            <label>Email <small>(needed for the confirmation and reminders)</small><input type="email" name="email" maxlength="200" /></label>
+            <label>Phone<input type="tel" name="phone" maxlength="40" /></label>
+          </div>
+          <div class="ad-form" id="nb-questions"></div>
+          <div class="ad-form">
+            <label class="wide">Private notes <small>(only you see these)</small><textarea name="notes" rows="3" maxlength="3000"></textarea></label>
+            <label class="ad-check wide"><input type="checkbox" name="sendEmail" checked /> Email the client a confirmation, calendar invitation and reminders</label>
+          </div>
+        </fieldset>
+        <p class="ad-msg" id="nb-msg" role="alert"></p>
+        <div class="ad-actions ad-sticky"><button type="submit" class="btn-primary">Book appointment</button></div>
+      </form>
     </section>
 
     <!-- Meeting types -->
@@ -97,7 +138,13 @@
             <label>Colour<input name="color" type="color" /></label>
             <label>Order on the page<input name="sortOrder" type="number" min="0" max="99" /></label>
             <label class="ad-check"><input type="checkbox" name="active" /> On — people can book it</label>
-            <label class="ad-check"><input type="checkbox" name="hidden" /> Secret — only people with the link can see it</label>
+            <label class="wide">Who can book it
+              <select name="bookingMode">
+                <option value="public">Anyone — shown on the public booking page</option>
+                <option value="link">Anyone with the link — not listed (send the link yourself)</option>
+                <option value="office">Only my office — I book it for the client from this dashboard</option>
+              </select>
+            </label>
           </div>
         </fieldset>
 

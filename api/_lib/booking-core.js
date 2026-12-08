@@ -40,18 +40,20 @@ export async function checkFreeInTx(tx, type, times, excludeId = null) {
 const notifyTo = () => process.env.MAIL_NOTIFY || process.env.MAIL_SENDER;
 const refs = (b) => ({ bookingId: b.id });
 
-export async function sendNewBookingMail(b) {
-  const r = await sendMail({ to: b.invitee.email, ...confirmEmail(b), type: 'confirmation', refs: refs(b), replyTo: process.env.MAIL_SENDER, attachments: [bookingIcs(b)] });
-  if (notifyTo()) await sendMail({ to: notifyTo(), ...hostNotice('new', b), type: 'host-new', refs: refs(b), replyTo: b.invitee.email });
+export async function sendNewBookingMail(b, { tellClient = true, tellFirm = true } = {}) {
+  const r = tellClient && b.invitee.email
+    ? await sendMail({ to: b.invitee.email, ...confirmEmail(b), type: 'confirmation', refs: refs(b), replyTo: process.env.MAIL_SENDER, attachments: [bookingIcs(b)] })
+    : { ok: false, skipped: true };
+  if (tellFirm && notifyTo()) await sendMail({ to: notifyTo(), ...hostNotice('new', b), type: 'host-new', refs: refs(b), replyTo: b.invitee.email || undefined });
   return r;
 }
 
 export async function sendRescheduleMail(b, oldStart) {
-  await sendMail({ to: b.invitee.email, ...rescheduledEmail(b, oldStart), type: 'rescheduled', refs: refs(b), replyTo: process.env.MAIL_SENDER, attachments: [bookingIcs(b)] });
-  if (notifyTo()) await sendMail({ to: notifyTo(), ...hostNotice('rescheduled', b, `<p style="margin:0">Previous time: ${new Date(oldStart).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'full', timeStyle: 'short' })}</p>`), type: 'host-rescheduled', refs: refs(b), replyTo: b.invitee.email });
+  if (b.invitee.email) await sendMail({ to: b.invitee.email, ...rescheduledEmail(b, oldStart), type: 'rescheduled', refs: refs(b), replyTo: process.env.MAIL_SENDER, attachments: [bookingIcs(b)] });
+  if (notifyTo()) await sendMail({ to: notifyTo(), ...hostNotice('rescheduled', b, `<p style="margin:0">Previous time: ${new Date(oldStart).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'full', timeStyle: 'short' })}</p>`), type: 'host-rescheduled', refs: refs(b), replyTo: b.invitee.email || undefined });
 }
 
 export async function sendCancelMail(b, { byFirm, tellInvitee = true, tellFirm = true }) {
-  if (tellInvitee) await sendMail({ to: b.invitee.email, ...cancelledEmail(b, byFirm), type: 'cancelled', refs: refs(b), replyTo: process.env.MAIL_SENDER, attachments: [bookingIcs(b, 'CANCEL')] });
-  if (tellFirm && notifyTo()) await sendMail({ to: notifyTo(), ...hostNotice('cancelled', b, b.cancelReason ? `<p style="margin:0">Reason: ${String(b.cancelReason).replace(/[<>&]/g, '')}</p>` : ''), type: 'host-cancelled', refs: refs(b), replyTo: b.invitee.email });
+  if (tellInvitee && b.invitee.email) await sendMail({ to: b.invitee.email, ...cancelledEmail(b, byFirm), type: 'cancelled', refs: refs(b), replyTo: process.env.MAIL_SENDER, attachments: [bookingIcs(b, 'CANCEL')] });
+  if (tellFirm && notifyTo()) await sendMail({ to: notifyTo(), ...hostNotice('cancelled', b, b.cancelReason ? `<p style="margin:0">Reason: ${String(b.cancelReason).replace(/[<>&]/g, '')}</p>` : ''), type: 'host-cancelled', refs: refs(b), replyTo: b.invitee.email || undefined });
 }
