@@ -16,6 +16,7 @@
       <button type="button" data-tab="bookings" class="on">Appointments</button>
       <button type="button" data-tab="types">Meeting types</button>
       <button type="button" data-tab="settings">Availability &amp; settings</button>
+      <button type="button" data-tab="posts">Blog posts</button>
       <button type="button" data-tab="inquiries">Contact requests</button>
       <button type="button" data-tab="email">Email log</button>
       <button type="button" data-tab="activity">Activity</button>
@@ -146,6 +147,7 @@
                 <option value="office">Only my office — I book it for the client from this dashboard</option>
               </select>
             </label>
+            <label class="ad-check wide"><input type="checkbox" name="requiresApproval" /> Ask me to confirm each booking first <small>(the time is held for the client; they get "request received", then a confirmation once you press Confirm)</small></label>
           </div>
         </fieldset>
 
@@ -240,6 +242,49 @@
         </fieldset>
         <p class="ad-msg" id="settings-msg" role="alert"></p>
         <div class="ad-actions ad-sticky"><button type="submit" class="btn-primary">Save settings</button></div>
+      </form>
+    </section>
+
+    <!-- Blog -->
+    <section id="view-posts" hidden>
+      <div class="ad-head"><h1>Blog posts</h1><button type="button" class="btn-primary" id="new-post">Write a new post</button></div>
+      <p class="ad-sub">Published posts appear on <a href="/blog" target="_blank" rel="noopener">your blog</a> within a minute. Drafts are only visible here.</p>
+      <div id="posts-list"></div>
+    </section>
+
+    <section id="view-post" hidden>
+      <div class="ad-head"><h1 id="post-title">New post</h1><button type="button" class="ad-link" data-go="posts">← All posts</button></div>
+      <form id="post-form" class="ad-editor" novalidate>
+        <fieldset class="ad-card">
+          <legend>About the post</legend>
+          <div class="ad-form">
+            <label class="wide">Title<input name="title" maxlength="200" required /></label>
+            <label>Category<input name="category" maxlength="60" list="post-cats" placeholder="Estate Planning" /></label>
+            <datalist id="post-cats"><option>Estate Planning</option><option>Elder Law</option><option>Small Business Planning</option><option>Family</option><option>Firm News</option></datalist>
+            <label>Date shown on the post<input name="date" type="date" /></label>
+            <label class="wide">Web address <small>(made from the title if left blank)</small><input name="slug" maxlength="80" placeholder="for-example-my-new-post" /></label>
+            <label class="wide">Short summary <small>(shown on the blog list; written for you from the first lines if left blank)</small><textarea name="excerpt" rows="2" maxlength="400"></textarea></label>
+            <label class="wide">Search engine description <small>(optional, about 150 characters — what Google shows)</small><input name="seoDescription" maxlength="300" /></label>
+          </div>
+        </fieldset>
+        <fieldset class="ad-card">
+          <legend>The post</legend>
+          <div class="ad-help">
+            Write normally — leave a blank line between paragraphs. For formatting:
+            <code>## Heading</code> · <code>### Smaller heading</code> · <code>- bullet</code> · <code>1. numbered</code> ·
+            <code>**bold**</code> · <code>*italic*</code> · <code>&gt; highlighted note</code> · <code>[link text](https://…)</code>
+          </div>
+          <div class="ad-form"><label class="wide">Text<textarea name="body" required></textarea></label></div>
+          <div class="ad-actions"><button type="button" class="ad-link" id="post-preview-btn">Show preview</button></div>
+          <div id="post-preview" class="ad-preview article" hidden></div>
+        </fieldset>
+        <div class="ad-actions">
+          <button type="submit" class="btn-primary" data-status="published">Publish</button>
+          <button type="submit" class="btn-primary ad-alt" data-status="draft">Save as draft</button>
+          <button type="button" class="ad-link danger" id="post-delete" hidden>Delete post</button>
+          <a class="ad-link" id="post-view" target="_blank" rel="noopener" hidden>View on website</a>
+        </div>
+        <p class="ad-msg" id="post-msg" role="alert"></p>
       </form>
     </section>
 

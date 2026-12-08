@@ -119,3 +119,12 @@
 .bk-fine, .bk-empty, .bk-back, .bk-tz, .bk-tz select { font-size: 17px; }
 .bk-side .desc { font-size: 17px; }
 .bk-type .btn-primary, .bk-form .btn-primary, .bk-actions .btn-primary, .bk-actions .btn-ghost { font-size: 18px; }
+
+.bk-notice { font-size: 18px; background: #e7f3ea; color: #1f5a2f; padding: 14px 18px; margin: 0 0 16px; }
+.bk-proposal { margin-top: 24px; padding: 24px; background: var(--purple-pale); border-left: 5px solid var(--purple); }
+.bk-proposal h3 { margin-bottom: 10px; }
+.bk-proposal p { font-size: 18px; margin-bottom: 12px; color: var(--text-primary); }
+.bk-prop-list { display: grid; gap: 12px; margin-bottom: 8px; }
+.bk-prop-time { display: block; width: 100%; text-align: left; padding: 18px 20px; min-height: 60px; font-size: 19px; font-weight: 500;
+  font-family: var(--font-body); color: var(--white); background: var(--purple); border: 2px solid var(--purple); border-radius: 6px; cursor: pointer; }
+.bk-prop-time:hover { background: var(--purple-dark); }

@@ -50,6 +50,8 @@ export function normalizeType(id, t) {
     questions: Array.isArray(t.questions) ? t.questions : [],
     reminders: Array.isArray(t.reminders) ? t.reminders.map(Number) : [1440, 60],
     confirmationNote: t.confirmationNote || '',
+    // true = new bookings from the website wait for the firm to confirm them (the time is still held)
+    requiresApproval: Boolean(t.requiresApproval),
     sortOrder: Number(t.sortOrder) || 0,
   };
 }
@@ -72,7 +74,7 @@ export function publicType(t) {
   };
   return {
     slug: t.slug, name: t.name, description: t.description, durationMin: t.durationMin, color: t.color,
-    windowDays: t.windowDays,
+    windowDays: t.windowDays, requiresApproval: t.requiresApproval,
     locations: t.locations.map((l, i) => ({ index: i, kind: l.kind, label: (labels[l.kind] || labels.custom)(l), area: l.kind === 'in_person' ? (l.address || '') : '' })),
     questions: t.questions.map((q) => ({ id: q.id, label: q.label, type: q.type || 'text', required: Boolean(q.required), options: q.options || [] })),
   };

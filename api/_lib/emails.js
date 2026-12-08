@@ -75,6 +75,13 @@ const manageLine = (b) => `<p style="margin:18px 0 0;font-size:16px;color:#4a454
 
 export function confirmEmail(b) {
   const tz = b.invitee.timezone || TZ;
+  if (b.approval === 'pending') return {
+    subject: `Request received: ${b.typeName} on ${fmtWhen(b.start, tz).date}`,
+    html: shell('We received your request.', `<p style="margin:0 0 12px">Dear ${esc(b.invitee.name)},</p>
+<p style="margin:0 0 12px">Thank you. We are holding the time below for you. <strong>Kimberly will confirm it by email shortly</strong>, or suggest another time if this one does not work.</p>
+${apptBlock(b, tz)}
+${manageLine(b)}`),
+  };
   return {
     subject: `Confirmed: ${b.typeName} on ${fmtWhen(b.start, tz).date}`,
     html: shell('Your appointment is confirmed.', `<p style="margin:0 0 12px">Dear ${esc(b.invitee.name)},</p>
@@ -126,7 +133,11 @@ ${b.cancelReason ? `<p style="margin:0 0 12px">Note: ${esc(b.cancelReason)}</p>`
 // Notice to the firm (new, moved or cancelled).
 export function hostNotice(kind, b, extra = '') {
   const w = fmtWhen(b.start, TZ);
-  const titles = { new: 'New appointment', rescheduled: 'Appointment rescheduled', cancelled: 'Appointment cancelled' };
+  const titles = {
+    new: b.approval === 'pending' ? 'New request — please confirm' : 'New appointment',
+    rescheduled: 'Appointment rescheduled', cancelled: 'Appointment cancelled',
+    accepted: 'Client accepted your proposed time', kept: 'Client kept the original time',
+  };
   const answers = Object.entries(b.answersLabeled || {}).map(([k, v]) => `<p style="margin:0 0 10px"><strong>${esc(k)}</strong><br>${esc(v).replace(/\n/g, '<br>')}</p>`).join('');
   return {
     subject: `${titles[kind]}: ${b.invitee.name} — ${b.typeName}, ${w.date} ${w.time}`,
@@ -170,4 +181,56 @@ export function bookingIcs(b, method = 'PUBLISH') {
     return out.join('\r\n');
   };
   return { name: method === 'CANCEL' ? 'cancelled.ics' : 'appointment.ics', contentType: `text/calendar; charset=utf-8; method=${method}`, content: lines.map(fold).join('\r\n') + '\r\n' };
+}
+
+// The firm confirmed a booking that was waiting for approval.
+export function approvedEmail(b) {
+  const tz = b.invitee.timezone || TZ;
+  return {
+    subject: `Confirmed: ${b.typeName} on ${fmtWhen(b.start, tz).date}`,
+    html: shell('Your appointment is confirmed.', `<p style="margin:0 0 12px">Dear ${esc(b.invitee.name)},</p>
+<p style="margin:0 0 12px">Good news — Kimberly has confirmed your appointment.</p>
+${apptBlock(b, tz)}${joinButton(b)}
+${b.confirmationNote ? `<p style="margin:0 0 12px">${esc(b.confirmationNote).replace(/\n/g, '<br>')}</p>` : ''}
+<p style="margin:0 0 12px">A calendar invitation is attached. We will send you a reminder before the meeting.</p>
+${manageLine(b)}`),
+  };
+}
+
+// The firm suggests other times. Each time is a button the client can press.
+export const proposalLink = (b, i) => `${manageLink(b)}&accept=${i}`;
+export function proposalEmail(b) {
+  const tz = b.invitee.timezone || TZ;
+  const p = b.proposal || { times: [] };
+  const buttons = p.times.map((iso, i) => {
+    const w = fmtWhen(iso, tz);
+    return `<p style="margin:0 0 10px"><a href="${proposalLink(b, i)}" style="display:block;background:#5c2d91;color:#ffffff;padding:14px 20px;text-decoration:none;font-size:18px">${esc(w.date)} at ${esc(w.time)}</a></p>`;
+  }).join('');
+  return {
+    subject: `New time suggested for your ${b.typeName}`,
+    html: shell('Could we meet at another time?', `<p style="margin:0 0 12px">Dear ${esc(b.invitee.name)},</p>
+<p style="margin:0 0 12px">Kimberly would like to suggest ${p.times.length > 1 ? 'a few other times' : 'another time'} for your appointment. Your current time is:</p>
+${apptBlock(b, tz)}
+${p.note ? `<p style="margin:0 0 12px"><strong>Message from Kimberly:</strong><br>${esc(p.note).replace(/\n/g, '<br>')}</p>` : ''}
+<p style="margin:0 0 12px"><strong>Press the time that works for you</strong> (times shown in ${esc(fmtWhen(b.start, tz).zone)}):</p>
+${buttons}
+<p style="margin:18px 0 0;font-size:16px;color:#4a4540">None of these work? <a href="${manageLink(b)}" style="color:#5c2d91">Keep your original time or choose another</a>, or call us.</p>`),
+  };
+}
+
+// Client login: a sign-in link (or a friendly note if we have no appointments for that address).
+export function clientLinkEmail(link, found) {
+  if (!found) return {
+    subject: 'Your sign-in request — Wedderburn Law',
+    html: shell('We couldn’t find any appointments.', `<p style="margin:0 0 12px">Someone (hopefully you) asked to sign in to see appointments with Wedderburn Law using this email address, but we don't have any appointments under it.</p>
+<p style="margin:0 0 12px">If you booked with a different email address, please try that one. To book a free 15-minute call, visit <a href="${siteUrl()}/book.html" style="color:#5c2d91">our scheduling page</a>.</p>
+<p style="margin:0">If you didn't ask for this, you can ignore this email.</p>`),
+  };
+  return {
+    subject: 'Your sign-in link — Wedderburn Law',
+    html: shell('Here is your sign-in link.', `<p style="margin:0 0 16px">Press the button to see your appointments with Wedderburn Law. You can reschedule or cancel from there.</p>
+<p style="margin:0 0 16px"><a href="${esc(link)}" style="display:inline-block;background:#5c2d91;color:#ffffff;padding:16px 28px;text-decoration:none;font-size:19px">See my appointments</a></p>
+<p style="margin:0 0 12px;font-size:16px;color:#4a4540">This link works for 24 hours. Please don't forward it — anyone with the link can see your appointments.</p>
+<p style="margin:0;font-size:16px;color:#4a4540">If you didn't ask for this, you can ignore this email.</p>`),
+  };
 }

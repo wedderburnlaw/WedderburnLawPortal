@@ -68,6 +68,8 @@ export default async function handler(req, res) {
     typeId: type.id, typeSlug: type.slug, typeName: type.name, durationMin: type.durationMin,
     ...times,
     status: 'confirmed',
+    // Held for this client either way; 'pending' = waiting for the firm to confirm it.
+    approval: type.requiresApproval && !admin ? 'pending' : 'approved',
     invitee,
     location: { kind: loc.kind, index: li },
     locationText: locationText(loc, { invitee }),
@@ -126,5 +128,5 @@ export default async function handler(req, res) {
   const mail = await sendNewBookingMail(booking, { tellClient, tellFirm: !admin });
   await ref.update({ confirmation: tellClient ? (mail.ok ? 'sent' : 'failed') : 'skipped' });
 
-  return json(res, 200, { ok: true, id: ref.id, token: booking.token, start: booking.start, end: booking.end, locationText: booking.locationText, joinUrl: booking.joinUrl, emailed: tellClient && mail.ok });
+  return json(res, 200, { ok: true, id: ref.id, token: booking.token, start: booking.start, end: booking.end, pending: booking.approval === 'pending', locationText: booking.locationText, joinUrl: booking.joinUrl, emailed: tellClient && mail.ok });
 }

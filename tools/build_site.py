@@ -10,9 +10,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 LOGO_NAV = (ROOT / 'tools/logo_nav.svg').read_text()
 LOGO_FOOT = (ROOT / 'tools/logo_footer.svg').read_text()
 PHONE, PHONE_HREF, EMAIL = '(201) 898-0287', 'tel:+12018980287', 'info@wedderburnlaw.com'
-BOOK = 'book.html'
+BOOK = '/book.html'
 
-NAV = [('services.html', 'Services'), ('about.html', 'About'), ('blog.html', 'Blog'), ('index.html#contact', 'Contact')]
+NAV = [('/services.html', 'Services'), ('/about.html', 'About'), ('/blog', 'Blog'), ('/#contact', 'Contact')]
 
 
 def head(title, desc, url, og_title=None, og_desc=None, extra_css='', robots=''):
@@ -30,20 +30,29 @@ def head(title, desc, url, og_title=None, og_desc=None, extra_css='', robots='')
   <title>{title}</title>
   <meta name="description" content="{desc}" />
   <meta name="author" content="Kimberly Wedderburn Henderson, Esq." />{robots}{og}
-  <link rel="icon" type="image/svg+xml" href="images/favicon.svg" />
-  <link rel="stylesheet" href="css/styles.css" />{extra_css}
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+  <link rel="stylesheet" href="/css/styles.css" />{extra_css}
 </head>
 '''
 
 
 def header(active):
     links = ''.join(
-        f'<li><a href="{h}"{" aria-current=\"page\"" if h == active else ""}>{t}</a></li>' for h, t in NAV)
+        f'<li><a href="{h}"{" aria-current=\"page\"" if (h.lstrip("/").replace("blog", "blog.html") == active) else ""}>{t}</a></li>' for h, t in NAV)
     return f'''<body>
   <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="util-bar">
+    <div class="wrap">
+      <a class="util-phone" href="{PHONE_HREF}">Call {PHONE}</a>
+      <nav class="util-links" aria-label="Sign in">
+        <a href="/client.html"{' aria-current="page"' if active == 'client.html' else ''}><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Client login</a>
+        <a href="/admin/"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>Firm login</a>
+      </nav>
+    </div>
+  </div>
   <header class="site-nav" role="banner">
     <div class="wrap">
-      <a href="index.html" class="nav-logo" aria-label="Wedderburn Law — home">
+      <a href="/" class="nav-logo" aria-label="Wedderburn Law — home">
         {LOGO_NAV}
         <span class="nav-wordmark"><span class="name">Wedderburn</span><span class="rule-row"><span class="rule-line"></span><span class="law">Law</span></span></span>
       </a>
@@ -89,10 +98,10 @@ FOOTER = f'''
         <div>
           <p class="footer-col-title">Services</p>
           <ul class="footer-links">
-            <li><a href="services.html#estate-planning">Estate Planning</a></li>
-            <li><a href="services.html#elder-law">Elder Law</a></li>
-            <li><a href="services.html#small-business">Small Business Planning</a></li>
-            <li><a href="services.html#life-stages">Who We Serve</a></li>
+            <li><a href="/services.html#estate-planning">Estate Planning</a></li>
+            <li><a href="/services.html#elder-law">Elder Law</a></li>
+            <li><a href="/services.html#small-business">Small Business Planning</a></li>
+            <li><a href="/services.html#life-stages">Who We Serve</a></li>
           </ul>
         </div>
         <div>
@@ -101,16 +110,17 @@ FOOTER = f'''
             <li><a href="{PHONE_HREF}">{PHONE}</a></li>
             <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
             <li><a href="{BOOK}">Book a free call →</a></li>
+            <li><a href="/client.html">Client login</a></li>
           </ul>
           <address style="margin-top:14px">576 Central Avenue, Third Floor<br>East Orange, NJ 07018</address>
         </div>
         <div>
           <p class="footer-col-title">More</p>
           <ul class="footer-links">
-            <li><a href="about.html">About Kimberly</a></li>
-            <li><a href="blog.html">Blog</a></li>
-            <li><a href="privacy.html">Privacy Policy</a></li>
-            <li><a href="admin/">Firm login</a></li>
+            <li><a href="/about.html">About Kimberly</a></li>
+            <li><a href="/blog">Blog</a></li>
+            <li><a href="/privacy.html">Privacy Policy</a></li>
+            <li><a href="/admin/">Firm login</a></li>
           </ul>
         </div>
       </div>
@@ -133,7 +143,7 @@ FOOTER = f'''
 
 
 def page(fname, head_html, active, main_html, scripts=('js/main.js',)):
-    tags = ''.join(f'\n  <script src="{s}"></script>' for s in scripts)
+    tags = ''.join(f'\n  <script src="/{s}"></script>' for s in scripts)
     html = head_html + header(active) + '\n  <main id="main">\n' + main_html + '\n  </main>\n' + FOOTER + tags + '\n</body>\n</html>\n'
     (ROOT / fname).write_text(html, encoding='utf-8')
     print('wrote', fname)
@@ -157,7 +167,7 @@ home = f'''
         </ul>
         <div class="btn-row">
           <a class="btn" href="{BOOK}">Book a free 15-minute call</a>
-          <a class="btn-outline" href="services.html">Explore services</a>
+          <a class="btn-outline" href="/services.html">Explore services</a>
         </div>
         <p class="hero-call">Prefer to talk now? Call <a href="{PHONE_HREF}">{PHONE}</a></p>
       </div>
@@ -202,7 +212,7 @@ home = f'''
     <div class="wrap">
       <div class="section-head-row">
         <div><p class="eyebrow">What We Do</p><h2 id="services-h">Practice Areas</h2></div>
-        <a class="text-link" href="services.html">View all services →</a>
+        <a class="text-link" href="/services.html">View all services →</a>
       </div>
       <div class="grid-3">
         <article class="card card-accent">
@@ -212,7 +222,7 @@ home = f'''
             ancillary documents for times of crisis, and plain-language explanations with diagrams. All packages include supervised
             execution and storage guidance so your documents are usable when it matters most.</p>
           <ul class="chip-list" aria-label="Estate planning services"><li>Wills &amp; Trusts</li><li>Powers of Attorney</li><li>Healthcare Proxy</li><li>Guardianship</li></ul>
-          <a class="text-link" href="services.html#estate-planning">Learn more about Estate Planning →</a>
+          <a class="text-link" href="/services.html#estate-planning">Learn more about Estate Planning →</a>
         </article>
         <article class="card card-accent">
           <div class="num-badge">02</div>
@@ -220,7 +230,7 @@ home = f'''
           <p>Highly specialized services to ensure elders make choices that uphold their dignity, care, and the security they have
             worked their whole lives for — whether entering retirement or facing an immediate need for long-term care.</p>
           <ul class="chip-list" aria-label="Elder law services"><li>Irrevocable Trusts</li><li>Crisis Medicaid Planning</li><li>Advance Directives</li><li>Pour-Over Will</li></ul>
-          <a class="text-link" href="services.html#elder-law">Learn more about Elder Law →</a>
+          <a class="text-link" href="/services.html#elder-law">Learn more about Elder Law →</a>
         </article>
         <article class="card card-accent">
           <div class="num-badge">03</div>
@@ -228,7 +238,7 @@ home = f'''
           <p>Thoughtful planning for solo practitioners, consultants, creatives, and family enterprises — protecting your business
             today and positioning it as a valuable, transferable part of your legacy for tomorrow.</p>
           <ul class="chip-list" aria-label="Small business planning services"><li>Business Trusts</li><li>Succession Planning</li><li>Powers of Attorney</li></ul>
-          <a class="text-link" href="services.html#small-business">Learn more about Small Business Planning →</a>
+          <a class="text-link" href="/services.html#small-business">Learn more about Small Business Planning →</a>
         </article>
       </div>
     </div>
@@ -257,7 +267,7 @@ home = f'''
       <div>
         <p class="eyebrow">About Wedderburn Law</p>
         <h2 id="about-h">Your Legacy, <em>Protected With Care.</em></h2>
-        <div class="btn-row" style="margin-top:28px"><a class="btn-outline" href="about.html">Meet Kimberly</a></div>
+        <div class="btn-row" style="margin-top:28px"><a class="btn-outline" href="/about.html">Meet Kimberly</a></div>
       </div>
       <div>
         <p class="quote">"Planning never makes the journey any less fun."</p>
@@ -532,88 +542,22 @@ page('services.html', head('Services | Wedderburn Law',
      'services.html', services)
 
 # ════════════════════════════════════════════════════════════════════
-# BLOG
+# BLOG — pages are built by the server (api/blog.js) from the posts in the database.
+# Here we only write the shared layout it fills in: api/_lib/site-shell.js
 # ════════════════════════════════════════════════════════════════════
-blog = f'''
-  <section class="page-head" aria-label="Blog">
-    <div class="wrap page-head-grid">
-      <div>
-        <p class="eyebrow">Wedderburn Law</p>
-        <h1>Legacy Planning <em>Insights.</em></h1>
-        <p class="lead">Practical guidance on estate planning, elder law, and building generational wealth — written for modern families in New Jersey and New York.</p>
-      </div>
-      <figure>
-        <div class="page-head-photo"><img src="images/kimberly-at-desk.jpg" alt="Kimberly Wedderburn Henderson, Esq. at her desk — estate planning attorney in New Jersey and New York" /></div>
-        <figcaption class="page-head-caption"><strong>Kimberly Wedderburn Henderson, Esq.</strong><br>Principal Attorney &amp; Founder · Licensed in NY &amp; NJ</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="section tight" aria-labelledby="latest-h">
-    <div class="wrap">
-      <div class="section-head"><p class="eyebrow">Latest Posts</p><h2 id="latest-h">From the Legacy Architect.</h2></div>
-      <article class="post-card">
-        <p class="post-meta"><span class="cat">Estate Planning</span>May 11, 2026</p>
-        <h3 style="font-size:clamp(26px,3vw,34px)">The One Gift Every Mother Deserves: A Plan That Protects Her and the People She Loves</h3>
-        <p>Happy Mother's Day to all the mothers, grandmothers, aunties, bonus moms, double-mommy families, daughters caring for parents, and every
-          woman who holds a family together with love, labor, and quiet strength. Mothers often carry the institutional knowledge of a family —
-          but what happens if she cannot? This Mother's Day, the most meaningful gift may be a plan that protects her.</p>
-        <a class="text-link" href="#full-post">Read the full post →</a>
-      </article>
-    </div>
-  </section>
-
-  <section class="section section-white" id="full-post" aria-labelledby="post-h">
-    <article class="wrap article">
-      <p class="post-meta"><span class="cat">Estate Planning</span>May 11, 2026</p>
-      <h2 id="post-h" style="margin-top:10px;font-size:clamp(34px,4.2vw,48px)">The One Gift Every Mother Deserves: <em>A Plan That Protects Her and the People She Loves</em></h2>
-      <p class="post-meta" style="margin-bottom:28px">By Kimberly Wedderburn Henderson, Esq. · May 11, 2026</p>
-      <p>Happy Mother's Day to all the mothers, grandmothers, aunties, bonus moms, double-mommy families, daughters caring for parents, and every woman who holds a family together with love, labor, and quiet strength.</p>
-      <p>Years ago, I saw a Mother's Day cartoon meme with something along the lines of: "Job Description: Mother. You work all year, including evenings and weekends. You get one vacation day, and technically you have to work that day too."</p>
-      <p>It was funny, in a tragically accurate way — and I forwarded it to a few mom friends. But the sentiment behind it raises a deeper question: How are mothers and their loved ones cared for and protected when they cannot do so themselves?</p>
-      <h2>The Invisible Architecture Mothers Build</h2>
-      <p>Mothers often carry the institutional knowledge of a family. They know:</p>
-      <ul><li>the school contacts</li><li>the medical history</li><li>the extracurricular schedule</li><li>the caregiving needs of aging parents</li><li>the financial rhythms of the household</li></ul>
-      <p>And they do all of this while contributing essential income to the household — but at what cost?</p>
-      <ul>
-        <li>Mothers lose an estimated $295,000 in lifetime earnings due to unpaid caregiving responsibilities across generations (AARP, 2023).</li>
-        <li>Women who take time out of the workforce for caregiving experience an average 15 percent reduction in lifetime earnings (U.S. Department of Labor, 2022).</li>
-        <li>Nearly one in four caregivers is a millennial or Gen X mother caring for both young children and aging parents (Pew Research Center, 2023).</li>
-      </ul>
-      <p>These losses compound over time, affecting retirement security, long-term care options, and the financial stability of the entire family.</p>
-      <h2>The Superwoman Illusion</h2>
-      <p>The mother who remembers every appointment, manages every detail, and supports multiple generations looks unstoppable. And in many ways, she is.</p>
-      <p class="callout" style="margin:22px 0">But if she becomes incapacitated, even temporarily, the question becomes: who steps into her role, and how can they begin to fill her void?</p>
-      <p>No legal document can replace a mother. But the right plan can protect her, preserve her knowledge, and ensure her family is supported if the unexpected happens. This is where thoughtful estate planning becomes an act of care.</p>
-      <h2>Essential Estate Planning Tools for Mothers</h2>
-      <h3>1. Guardianship Planning and Letter of Intent</h3>
-      <p>Parents can name a guardian in their will and set up a trust to ensure financial support for their children. The guardian cares for the child; the trust specifies what funds are available for childcare, managed by a responsible adult. However, legal documents don't fully capture daily routines and values — a Letter of Intent addresses this gap. It covers educational preferences, medical needs, cultural values, schedules, contacts, and expectations, providing continuity and encouraging mothers to share responsibilities.</p>
-      <h3>2. Power of Attorney (POA)</h3>
-      <p>A Power of Attorney allows a mother to appoint someone she trusts to manage financial and legal matters if she cannot do so herself. A well-drafted POA can ensure continuity in managing household finances, business interests, and personal affairs.</p>
-      <h3>3. Health Care Proxy and Living Will</h3>
-      <p>These documents allow a mother to designate a health care agent and outline her preferences for medical treatment. They reduce confusion during emergencies and help ensure that her wishes are respected.</p>
-      <h3>4. Revocable Living Trust</h3>
-      <p>A revocable living trust provides seamless management of assets during incapacity and efficient distribution after death. The mother can serve as her own trustee and appoint a successor trustee to step in if needed. Trusts are flexible and can be tailored to specific family structures — including blended families, single-parent households, and multigenerational caregiving arrangements.</p>
-      <h3>5. Beneficiary Designations</h3>
-      <p>Beneficiary designations on life insurance, retirement accounts, and other financial instruments should be reviewed regularly. These designations often override the terms of a will or trust, so alignment is essential. Common issues include:</p>
-      <ul><li>ex-spouses still listed</li><li>parents listed instead of a current partner</li><li>minor children named outright</li></ul>
-      <p>A beneficiary review ensures the plan works as intended.</p>
-      <h2>A Mother's Day Gift That Actually Helps</h2>
-      <p>Gifts are wonderful. Flowers are lovely. Brunch is appreciated.</p>
-      <p>But the most meaningful support often comes from doing, not asking. Instead of saying "Let me know if you need anything," consider:</p>
-      <ul><li>helping her schedule her estate planning consultation</li><li>taking a task off her plate</li><li>helping her gather documents</li><li>encouraging her to protect what she has built</li></ul>
-      <p>Mothers take care of everyone else first. Sometimes the best gift is helping her take care of herself.</p>
-      <p class="signoff">To every mother — new, seasoned, single, partnered, chosen, adoptive, grand, great-grand, and everything in between — thank you for the work you do that no one sees and the love you give that holds entire worlds together.</p>
-      <p><strong>Happy Mother's Day 2026.</strong></p>
-      <p class="signoff">When you are ready to protect the legacy you are building, Wedderburn Law is here to support you with warmth, clarity, and a plan that honors everything you pour into your family. — Kimberly Wedderburn Henderson, Esq.</p>
-    </article>
-  </section>
-''' + cta_band("Ready to build your <em>family's legacy?</em>",
-               "Schedule a consultation with Kimberly and take the first step toward clarity, protection, and a plan built around your family's unique story. Video conferencing available to clients across New York and New Jersey.")
-page('blog.html', head('Blog | Wedderburn Law',
-     'Estate planning insights, elder law guidance, and legacy planning tips from Kimberly Wedderburn Henderson, Esq. — serving New Jersey and New York families.',
-     'blog.html', 'Blog | Wedderburn Law', 'Practical estate planning and elder law insights for modern families in New Jersey and New York.'),
-     'blog.html', blog)
+import json as _json
+_top = head('__TITLE__', '__DESC__', '__URL__', '__OGTITLE__', '__DESC__') + header('blog.html') + '\n  <main id="main">\n'
+_top = _top.replace('<meta property="og:type" content="website" />', '<meta property="og:type" content="__OGTYPE__" />')
+_bottom = '\n  </main>\n' + FOOTER + '\n  <script src="/js/main.js"></script>\n</body>\n</html>\n'
+_cta = cta_band("Ready to build your <em>family's legacy?</em>",
+                "Schedule a consultation with Kimberly and take the first step toward clarity, protection, and a plan built around your family's unique story. Video conferencing available to clients across New York and New Jersey.")
+(ROOT / 'api/_lib/site-shell.js').write_text(
+    '// Written by tools/build_site.py — do not edit by hand.\n'
+    f'export const TOP = {_json.dumps(_top)};\n'
+    f'export const BOTTOM = {_json.dumps(_bottom)};\n'
+    f'export const CTA = {_json.dumps(_cta)};\n', encoding='utf-8')
+print('wrote api/_lib/site-shell.js')
+(ROOT / 'blog.html').unlink(missing_ok=True)
 
 # ════════════════════════════════════════════════════════════════════
 # PRIVACY
@@ -679,7 +623,7 @@ book = '''
 '''
 page('book.html', head('Book a Free Call | Wedderburn Law',
      'Book a free 15-minute introduction call with Wedderburn Law — estate planning and elder law for New Jersey and New York families.',
-     'book.html', extra_css='\n  <link rel="stylesheet" href="css/book.css" />').replace('<body>', '<body>'),
+     'book.html', extra_css='\n  <link rel="stylesheet" href="/css/book.css" />').replace('<body>', '<body>'),
      'book.html', book, scripts=('js/main.js', 'js/book.js'))
 # data-page attributes for the booking script
 for f, key in (('book.html', 'book'),):
@@ -701,7 +645,38 @@ manage = '''
   </section>
 '''
 page('manage.html', head('Your Appointment | Wedderburn Law', 'Reschedule or cancel your appointment with Wedderburn Law.', 'manage.html',
-     extra_css='\n  <link rel="stylesheet" href="css/book.css" />', robots='\n  <meta name="robots" content="noindex" />'),
+     extra_css='\n  <link rel="stylesheet" href="/css/book.css" />', robots='\n  <meta name="robots" content="noindex" />'),
      '', manage, scripts=('js/main.js', 'js/book.js'))
 p = ROOT / 'manage.html'
 p.write_text(p.read_text().replace('<body>', '<body data-page="manage">', 1))
+
+# ════════════════════════════════════════════════════════════════════
+# CLIENT LOGIN — "Your appointments". No password: we email a sign-in link.
+# ════════════════════════════════════════════════════════════════════
+client = '''
+  <section class="page-head" aria-label="Client login">
+    <div class="wrap">
+      <p class="eyebrow">Client login</p>
+      <h1>Your <em>appointments.</em></h1>
+      <p class="lead">See, reschedule or cancel your appointments with Wedderburn Law. No password needed — we email you a secure sign-in link.</p>
+    </div>
+  </section>
+  <section class="section" aria-label="Your appointments">
+    <div class="wrap">
+      <div id="cl-area" class="cl-area" aria-live="polite">
+        <form class="form cl-form" id="cl-form" novalidate>
+          <h2 class="cl-h">Sign in with your email</h2>
+          <p>Enter the email address you used to book. We'll send you a link that opens your appointments.</p>
+          <label>Your email address<input type="email" name="email" autocomplete="email" inputmode="email" required /></label>
+          <p class="form-status" role="status"></p>
+          <button type="submit" class="btn">Email me a sign-in link</button>
+          <p class="form-note">The link works for 24 hours. For your privacy, it only works on the email address it was sent to.</p>
+        </form>
+      </div>
+      <p class="bk-help">Need help? Call <a href="tel:+12018980287">(201) 898-0287</a>.</p>
+    </div>
+  </section>
+'''
+page('client.html', head('Client Login | Wedderburn Law', 'Sign in to see, reschedule or cancel your appointments with Wedderburn Law.', 'client.html',
+     extra_css='\n  <link rel="stylesheet" href="/css/book.css" />', robots='\n  <meta name="robots" content="noindex" />'),
+     'client.html', client, scripts=('js/main.js', 'js/client.js'))

@@ -73,7 +73,7 @@ body { background: var(--cream); font-size: 17px; }
 /* Forms */
 .ad-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; background: var(--white); border: 0.5px solid var(--border); padding: 28px; }
 .ad-form label { display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 400; color: var(--text-primary); }
-.ad-form label small { font-weight: 300; color: var(--text-muted); font-size: 14px; }
+.ad-form label small { font-weight: 400; color: var(--text-muted); font-size: 15px; }
 .ad-form .wide { grid-column: 1 / -1; }
 .ad-form input, .ad-form select, .ad-form textarea {
   font-family: var(--font-body); font-size: 17px; font-weight: 300; color: var(--text-primary);
@@ -208,3 +208,24 @@ body { background: var(--cream); font-size: 17px; }
 .nb-times button { font-family: var(--font-body); font-size: 17px; min-height: 48px; padding: 8px 16px; border: 1.5px solid var(--purple-border); background: var(--white); color: var(--purple); }
 .nb-times button.on { background: var(--purple); color: var(--white); border-color: var(--purple); }
 .nb-times p { font-size: 16px; color: var(--text-muted); }
+
+/* Confirm / suggest new times */
+.btn-primary.ad-small { font-size: 16px; padding: 10px 18px; min-height: 44px; }
+.ad-propose { margin-top: 14px; padding: 18px; background: #f6f2fb; border: 1px solid #d4b8f0; display: grid; gap: 12px; }
+.ad-propose h3 { font-family: var(--font-display); font-size: 24px; font-weight: 500; color: var(--text-primary); }
+.ad-propose label { display: grid; gap: 4px; font-size: 16px; color: var(--text-primary); }
+.ad-propose input, .ad-propose textarea { font: inherit; font-size: 17px; padding: 10px 12px; border: 1px solid #bdb6c4; background: #fff; min-height: 46px; }
+.ad-prop-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 600px) { .ad-prop-row { grid-template-columns: 1fr; } }
+
+/* Blog posts */
+.ad-posts { display: grid; gap: 12px; }
+.ad-post { background: #fff; border: 1px solid var(--border); padding: 18px 20px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.ad-post h2 { font-family: var(--font-display); font-size: 24px; font-weight: 500; }
+.ad-post .line { font-size: 16px; color: var(--text-muted); }
+.ad-post .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.ad-editor textarea[name=body] { min-height: 420px; font-family: ui-monospace, Consolas, monospace; font-size: 16px; line-height: 1.6; }
+.ad-help { font-size: 15px; color: var(--text-muted); background: #faf8f4; border: 1px solid var(--border); padding: 12px 14px; line-height: 1.7; }
+.ad-help code { background: #f0eaf9; padding: 1px 5px; }
+.ad-preview { background: #fff; border: 1px solid var(--border); padding: 24px 28px; max-height: 70vh; overflow: auto; }
+.ad-propose small { color: var(--text-muted); font-size: 15px; }

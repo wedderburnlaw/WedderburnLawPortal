@@ -1,7 +1,7 @@
 // Shared booking steps: lock-and-check against double booking, and sending notices.
 import { db, FieldValue } from './firebase.js';
 import { sendMail } from './mail.js';
-import { confirmEmail, rescheduledEmail, cancelledEmail, hostNotice, bookingIcs } from './emails.js';
+import { confirmEmail, rescheduledEmail, cancelledEmail, hostNotice, bookingIcs, approvedEmail, proposalEmail } from './emails.js';
 import { addDays } from './time.js';
 
 const MIN = 60_000;
@@ -48,12 +48,25 @@ export async function sendNewBookingMail(b, { tellClient = true, tellFirm = true
   return r;
 }
 
-export async function sendRescheduleMail(b, oldStart) {
+export async function sendRescheduleMail(b, oldStart, { tellFirm: firm = true } = {}) {
   if (b.invitee.email) await sendMail({ to: b.invitee.email, ...rescheduledEmail(b, oldStart), type: 'rescheduled', refs: refs(b), replyTo: process.env.MAIL_SENDER, attachments: [bookingIcs(b)] });
-  if (notifyTo()) await sendMail({ to: notifyTo(), ...hostNotice('rescheduled', b, `<p style="margin:0">Previous time: ${new Date(oldStart).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'full', timeStyle: 'short' })}</p>`), type: 'host-rescheduled', refs: refs(b), replyTo: b.invitee.email || undefined });
+  if (firm && notifyTo()) await sendMail({ to: notifyTo(), ...hostNotice('rescheduled', b, `<p style="margin:0">Previous time: ${new Date(oldStart).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'full', timeStyle: 'short' })}</p>`), type: 'host-rescheduled', refs: refs(b), replyTo: b.invitee.email || undefined });
 }
 
 export async function sendCancelMail(b, { byFirm, tellInvitee = true, tellFirm = true }) {
   if (tellInvitee && b.invitee.email) await sendMail({ to: b.invitee.email, ...cancelledEmail(b, byFirm), type: 'cancelled', refs: refs(b), replyTo: process.env.MAIL_SENDER, attachments: [bookingIcs(b, 'CANCEL')] });
   if (tellFirm && notifyTo()) await sendMail({ to: notifyTo(), ...hostNotice('cancelled', b, b.cancelReason ? `<p style="margin:0">Reason: ${String(b.cancelReason).replace(/[<>&]/g, '')}</p>` : ''), type: 'host-cancelled', refs: refs(b), replyTo: b.invitee.email || undefined });
+}
+
+export async function sendApprovedMail(b) {
+  if (!b.invitee.email) return { ok: false, skipped: true };
+  return sendMail({ to: b.invitee.email, ...approvedEmail(b), type: 'approved', refs: refs(b), replyTo: process.env.MAIL_SENDER, attachments: [bookingIcs(b)] });
+}
+
+export async function sendProposalMail(b) {
+  return sendMail({ to: b.invitee.email, ...proposalEmail(b), type: 'proposal', refs: refs(b), replyTo: process.env.MAIL_SENDER });
+}
+
+export async function tellFirm(kind, b, extra = '') {
+  if (notifyTo()) await sendMail({ to: notifyTo(), ...hostNotice(kind, b, extra), type: `host-${kind}`, refs: refs(b), replyTo: b.invitee.email || undefined });
 }

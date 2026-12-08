@@ -343,8 +343,10 @@
     function showDone(r, payload) {
       area.textContent = '';
       const done = el('div', 'bk-done');
-      done.append(el('h3', null, 'You’re scheduled.'));
-      done.append(el('p', null, `A confirmation has been sent to ${payload.email}, with a calendar invitation.`));
+      done.append(el('h3', null, r.pending ? 'Request received — this time is held for you.' : 'You’re scheduled.'));
+      done.append(el('p', null, r.pending
+        ? `Kimberly will confirm it by email shortly. We sent the details to ${payload.email}.`
+        : `A confirmation has been sent to ${payload.email}, with a calendar invitation.`));
       done.append(summaryBox(type.name, r.start, type.durationMin, r.locationText));
       if (r.joinUrl) {
         const j = el('p'); const a = el('a', 'bk-link', 'Video call link'); a.href = r.joinUrl; a.target = '_blank'; a.rel = 'noopener';
@@ -408,8 +410,10 @@
     function overview(note) {
       area.textContent = '';
       area.append(el('h3', null, bk.status === 'cancelled' ? 'This appointment is cancelled.' : `Hello ${bk.name}.`));
-      if (note) area.append(el('p', 'bk-status', note));
+      if (note) area.append(el('p', 'bk-notice', note));
+      if (bk.status !== 'cancelled' && bk.pending && bk.canChange) area.append(el('p', 'bk-status', 'We are holding this time for you. Kimberly will confirm it by email shortly.'));
       area.append(summaryBox(bk.typeName, bk.start, bk.durationMin, bk.status === 'cancelled' ? '' : bk.locationText));
+      if (bk.canChange && bk.proposal && bk.proposal.times.length) { proposalBox(); return; }
       const acts = el('div', 'bk-actions');
       if (bk.status === 'cancelled') {
         const a = el('a', 'btn-primary', 'Book a new time'); a.href = `book.html?type=${encodeURIComponent(bk.typeSlug)}`;
@@ -427,6 +431,53 @@
         area.append(failMsg('This appointment can no longer be changed online.'));
       }
       area.append(acts);
+    }
+
+    // Kimberly suggested other times: one big button per time, then a clear "yes" step.
+    function proposalBox() {
+      const box = el('div', 'bk-proposal');
+      box.append(el('h3', null, 'Kimberly suggested a new time'));
+      if (bk.proposal.note) { const n = el('p', 'bk-note'); n.append(el('strong', null, 'Her message: '), document.createTextNode(bk.proposal.note)); box.append(n); }
+      box.append(el('p', null, 'Choose the time that works for you:'));
+      const list = el('div', 'bk-prop-list');
+      bk.proposal.times.forEach((iso, i) => {
+        const b = el('button', 'bk-prop-time', `${dateIn(iso, viewerTz)} at ${timeIn(iso, viewerTz)}`); b.type = 'button';
+        b.addEventListener('click', () => acceptStep(i, iso));
+        list.append(b);
+      });
+      box.append(list);
+      const keep = el('button', 'btn-ghost', 'None of these work — keep my current time'); keep.type = 'button';
+      keep.addEventListener('click', async () => {
+        keep.disabled = true;
+        try { await api('/api/booking', { action: 'keep-original', id, token }); bk.proposal = null; overview('Thank you. We let Kimberly know you would like to keep your current time. She will be in touch.'); }
+        catch (ex) { keep.disabled = false; area.append(failMsg(ex.message)); }
+      });
+      const acts = el('div', 'bk-actions'); acts.append(keep);
+      box.append(acts);
+      box.append(el('p', 'bk-fine', `Times are shown in ${zoneName(viewerTz)}.`));
+      area.append(box);
+      const pre = Number(qs.get('accept'));
+      if (qs.has('accept') && bk.proposal.times[pre]) acceptStep(pre, bk.proposal.times[pre]);
+    }
+
+    function acceptStep(i, iso) {
+      area.textContent = '';
+      area.append(el('h3', null, 'Move your appointment to this time?'));
+      area.append(summaryBox(bk.typeName, iso, bk.durationMin, bk.locationText));
+      const err = el('p', 'bk-error'); err.setAttribute('role', 'alert');
+      const yes = el('button', 'btn-primary', 'Yes, this time works'); yes.type = 'button';
+      const no = el('button', 'btn-ghost', 'Go back'); no.type = 'button';
+      no.addEventListener('click', () => { history.replaceState(null, '', location.pathname + `?b=${encodeURIComponent(id)}&t=${encodeURIComponent(token)}`); qs.delete('accept'); overview(); });
+      yes.addEventListener('click', async () => {
+        yes.disabled = true; yes.textContent = 'Saving…';
+        try {
+          const r = await api('/api/booking', { action: 'accept-proposal', id, token, index: i });
+          bk.start = r.start; bk.proposal = null; bk.pending = false; qs.delete('accept');
+          overview('Done — your appointment is confirmed for the new time. We emailed you the details and a calendar invitation.');
+        } catch (ex) { err.textContent = ex.message; yes.disabled = false; yes.textContent = 'Yes, this time works'; }
+      });
+      const acts = el('div', 'bk-actions'); acts.append(yes, no);
+      area.append(err, acts);
     }
 
     function reschedule() {

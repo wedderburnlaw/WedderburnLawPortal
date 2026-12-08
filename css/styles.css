@@ -341,3 +341,45 @@ p + p { margin-top: 16px; }
   .btn-row .btn, .btn-row .btn-outline { width: 100%; }
   .receive li { grid-template-columns: 40px minmax(0, 1fr); }
 }
+
+/* ── Login bar (top of every page) ── */
+.util-bar { background: var(--darker); color: #efe8f8; font-size: 16px; }
+.util-bar .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 46px; flex-wrap: wrap; }
+.util-bar a { color: #ffffff; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding: 8px 4px; font-weight: 500; }
+.util-bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.util-links { display: flex; gap: 22px; }
+.util-links a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 520px) { .util-phone { display: none !important; } .util-bar .wrap { justify-content: center; } }
+
+/* ── Blog (server pages) ── */
+.post-list { display: grid; gap: 22px; }
+.post-title { font-size: clamp(26px, 3vw, 34px); }
+.post-title a { color: var(--text-primary); text-decoration: none; }
+.post-title a:hover { color: var(--purple); text-decoration: underline; text-underline-offset: 6px; }
+.post-h1 { font-size: clamp(34px, 4.4vw, 52px); max-width: 920px; }
+.page-head .eyebrow a { text-decoration: underline; text-underline-offset: 4px; }
+.article ol { margin: 14px 0 18px; padding-left: 28px; display: grid; gap: 8px; list-style: decimal; }
+.article ol li { font-size: 19px; padding-left: 4px; }
+.article ol li::before { content: none; }
+.article .callout { margin: 22px 0; }
+.article a { color: var(--purple); text-decoration: underline; text-underline-offset: 3px; }
+.more-posts { margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--border); }
+.more-posts h2 { margin-top: 0; }
+.more-posts li::before { content: none; }
+.more-posts li { padding-left: 0; }
+
+/* ── Client login ── */
+.cl-area { max-width: 760px; }
+.cl-form { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 34px; }
+.cl-h { font-size: clamp(28px, 3vw, 34px); }
+.cl-list { display: grid; gap: 16px; margin: 18px 0 8px; }
+.cl-appt { background: var(--white); border: 1px solid var(--border); border-left: 5px solid var(--purple); border-radius: 10px; padding: 22px 24px; display: grid; gap: 8px; }
+.cl-appt h3 { font-size: 26px; }
+.cl-appt .when { font-size: 19px; font-weight: 500; color: var(--text-primary); }
+.cl-appt .where { font-size: 17px; color: var(--text-muted); }
+.cl-appt.past { border-left-color: #bdb6c4; opacity: 0.9; }
+.cl-badge { display: inline-block; font-size: 15px; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: var(--purple-pale); color: var(--purple-dark); }
+.cl-badge.gold { background: #f6eed6; color: #5b4a1f; }
+.cl-badge.grey { background: #eceaf0; color: #4a4552; }
+.cl-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.cl-area > .cl-h { margin-top: 28px; } .cl-area > .cl-top .cl-h { margin-top: 0; } .cl-appt p + p { margin-top: 0; }
