@@ -7,6 +7,14 @@ Edit the page text in this file, run it, then commit the .html files it writes.
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+import hashlib, re as _re
+
+def _v(rel):
+    """Short fingerprint of a file, so browsers fetch a new copy whenever it changes."""
+    return hashlib.sha1((ROOT / rel).read_bytes()).hexdigest()[:10]
+
+def versioned(html):
+    return _re.sub(r'(href|src)="/((?:css|js|admin)/[\w.-]+\.(?:css|js))(?:\?v=\w+)?"', lambda m: f'{m.group(1)}="/{m.group(2)}?v={_v(m.group(2))}"', html)
 LOGO_NAV = (ROOT / 'tools/logo_nav.svg').read_text()
 LOGO_FOOT = (ROOT / 'tools/logo_footer.svg').read_text()
 PHONE, PHONE_HREF, EMAIL = '(201) 898-0287', 'tel:+12018980287', 'info@wedderburnlaw.com'
@@ -145,7 +153,7 @@ FOOTER = f'''
 def page(fname, head_html, active, main_html, scripts=('js/main.js',)):
     tags = ''.join(f'\n  <script src="/{s}"></script>' for s in scripts)
     html = head_html + header(active) + '\n  <main id="main">\n' + main_html + '\n  </main>\n' + FOOTER + tags + '\n</body>\n</html>\n'
-    (ROOT / fname).write_text(html, encoding='utf-8')
+    (ROOT / fname).write_text(versioned(html), encoding='utf-8')
     print('wrote', fname)
 
 
@@ -553,8 +561,8 @@ _cta = cta_band("Ready to build your <em>family's legacy?</em>",
                 "Schedule a consultation with Kimberly and take the first step toward clarity, protection, and a plan built around your family's unique story. Video conferencing available to clients across New York and New Jersey.")
 (ROOT / 'api/_lib/site-shell.js').write_text(
     '// Written by tools/build_site.py — do not edit by hand.\n'
-    f'export const TOP = {_json.dumps(_top)};\n'
-    f'export const BOTTOM = {_json.dumps(_bottom)};\n'
+    f'export const TOP = {_json.dumps(versioned(_top))};\n'
+    f'export const BOTTOM = {_json.dumps(versioned(_bottom))};\n'
     f'export const CTA = {_json.dumps(_cta)};\n', encoding='utf-8')
 print('wrote api/_lib/site-shell.js')
 (ROOT / 'blog.html').unlink(missing_ok=True)
@@ -680,3 +688,8 @@ client = '''
 page('client.html', head('Client Login | Wedderburn Law', 'Sign in to see, reschedule or cancel your appointments with Wedderburn Law.', 'client.html',
      extra_css='\n  <link rel="stylesheet" href="/css/book.css" />', robots='\n  <meta name="robots" content="noindex" />'),
      'client.html', client, scripts=('js/main.js', 'js/client.js'))
+
+# The dashboard page is hand-written; just refresh its file fingerprints.
+_adm = ROOT / 'admin/index.html'
+_adm.write_text(versioned(_adm.read_text(encoding='utf-8')), encoding='utf-8')
+print('versioned admin/index.html')
