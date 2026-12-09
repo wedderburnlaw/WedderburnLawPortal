@@ -20,7 +20,7 @@ const day = (date, ranges) => ({ date, intervals: ranges ? ranges.split(',').map
 const base = { active: true, bookingMode: 'office', bufferBeforeMin: 0, bufferAfterMin: 0, minNoticeMin: 240, maxPerDay: null, windowDays: 60, incrementMin: 30, reminders: [1440], dateOverrides: [], rangeStart: '', rangeEnd: '', confirmationNote: '', description: '', questions: [PREP] };
 
 const STARTERS = [
-  { name: '15-minute Introduction Phone Call', slug: 'introduction-call', bookingMode: 'public', durationMin: 15, color: '#b09a5e',
+  { name: 'Introductory Call', slug: 'introduction-call', bookingMode: 'public', durationMin: 15, color: '#b09a5e',
     locations: [WE_CALL], schedule: h({ tue: '09:30-11:30,14:00-16:00', wed: '09:00-10:00,12:00-14:00', thu: '08:30-10:00,10:00-11:30,13:00-14:30,15:30-17:00', fri: '12:00-14:30' }),
     description: 'A short, free phone call to get to know you and see how we can help. We will call you at the number you give.' },
   { name: 'Initial Estate Planning Session', slug: 'initial-estate-planning-session', durationMin: 60, color: '#5c2d91',

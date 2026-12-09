@@ -67,7 +67,7 @@ def header(active):
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu"><span class="bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="label">Menu</span></button>
       <nav aria-label="Main" id="site-menu" class="nav-links-wrap" style="display:contents">
         <ul class="nav-links">{links}</ul>
-        <div class="nav-cta"><a class="btn" href="{BOOK}">Book a free call</a></div>
+        <div class="nav-cta"><a class="btn" href="{BOOK}">Book an Introductory Call</a></div>
       </nav>
     </div>
   </header>
@@ -83,7 +83,7 @@ def cta_band(title_html, text):
         <p>{text}</p>
       </div>
       <div class="btn-row">
-        <a class="btn btn-light" href="{BOOK}">Book a free 15-minute call</a>
+        <a class="btn btn-light" href="{BOOK}">Book an Introductory Call</a>
         <a class="btn-outline" style="border-color:#fff;color:#fff" href="{PHONE_HREF}">Call {PHONE}</a>
       </div>
     </div>
@@ -117,7 +117,7 @@ FOOTER = f'''
           <ul class="footer-links">
             <li><a href="{PHONE_HREF}">{PHONE}</a></li>
             <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
-            <li><a href="{BOOK}">Book a free call →</a></li>
+            <li><a href="{BOOK}">Book an Introductory Call →</a></li>
             <li><a href="/client.html">Client login</a></li>
           </ul>
           <address style="margin-top:14px">576 Central Avenue, Third Floor<br>East Orange, NJ 07018</address>
@@ -174,7 +174,7 @@ home = f'''
           <li>First-Gen Professionals</li><li>Entrepreneurs</li><li>Immigrant Communities</li>
         </ul>
         <div class="btn-row">
-          <a class="btn" href="{BOOK}">Book a free 15-minute call</a>
+          <a class="btn" href="{BOOK}">Book an Introductory Call</a>
           <a class="btn-outline" href="/services.html">Explore services</a>
         </div>
         <p class="hero-call">Prefer to talk now? Call <a href="{PHONE_HREF}">{PHONE}</a></p>
@@ -297,10 +297,10 @@ home = f'''
       </div>
       <div class="start-grid">
         <div class="start-card primary">
-          <h3>Book a free 15-minute call</h3>
+          <h3>Book an Introductory Call</h3>
           <p>Pick a day and time that suits you. We will call you at the number you give, get to know your situation, and explain
             the next step. You'll get a confirmation by email right away.</p>
-          <a class="btn" href="{BOOK}">See open times</a>
+          <a class="btn" href="{BOOK}">Book an Introductory Call</a>
           <div class="contact-lines">
             <span>Or call <a href="{PHONE_HREF}">{PHONE}</a></span>
             <span>Email <a href="mailto:{EMAIL}">{EMAIL}</a></span>
@@ -466,7 +466,7 @@ def service_block(sid, num, title_html, intro, items, note, dark=False):
         <div class="num-badge">{num}</div>
         <h2 id="{sid}-h">{title_html}</h2>
         <p>{intro}</p>
-        <div class="btn-row" style="margin-top:24px"><a class="{'btn btn-light' if dark else 'btn'}" href="{BOOK}">Book a free call</a></div>
+        <div class="btn-row" style="margin-top:24px"><a class="{'btn btn-light' if dark else 'btn'}" href="{BOOK}">Book an Introductory Call</a></div>
       </div>
       <div class="service-list">
         {its}
@@ -618,7 +618,7 @@ book = '''
   <section class="page-head" aria-label="Schedule">
     <div class="wrap">
       <p class="eyebrow" id="page-eyebrow">Schedule</p>
-      <h1 id="page-title">Book a free <em>15-minute call.</em></h1>
+      <h1 id="page-title">Book an <em>Introductory Call.</em></h1>
       <p class="lead" id="page-subtitle">Pick a day and time that works for you. You will get a confirmation by email right away.</p>
     </div>
   </section>
@@ -629,8 +629,8 @@ book = '''
     </div>
   </section>
 '''
-page('book.html', head('Book a Free Call | Wedderburn Law',
-     'Book a free 15-minute introduction call with Wedderburn Law — estate planning and elder law for New Jersey and New York families.',
+page('book.html', head('Book an Introductory Call | Wedderburn Law',
+     'Book a free 15-minute Introductory Call with Wedderburn Law — estate planning and elder law for New Jersey and New York families.',
      'book.html', extra_css='\n  <link rel="stylesheet" href="/css/book.css" />').replace('<body>', '<body>'),
      'book.html', book, scripts=('js/main.js', 'js/book.js'))
 # data-page attributes for the booking script
