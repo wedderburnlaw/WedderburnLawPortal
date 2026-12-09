@@ -1,6 +1,7 @@
 // Scheduling engine: meeting types, open times, and double-booking protection.
 // Open times = the meeting type's hours, minus Outlook busy times, minus existing bookings
 // (with their buffers), minus days off, within notice/window/daily limits.
+import { calendlyTimes } from './calendly.js';
 import { db } from './firebase.js';
 import { graph, graphConfigured } from './graph.js';
 import { TZ, addDays, dayKey, localDate, zonedToUtc, toMin, toHM } from './time.js';
@@ -52,6 +53,8 @@ export function normalizeType(id, t) {
     confirmationNote: t.confirmationNote || '',
     // true = new bookings from the website wait for the firm to confirm them (the time is still held)
     requiresApproval: Boolean(t.requiresApproval),
+    // When set, Calendly decides the open times (its rules + every calendar connected to it).
+    calendlyUrl: typeof t.calendlyUrl === 'string' ? t.calendlyUrl.trim().slice(0, 300) : '',
     sortOrder: Number(t.sortOrder) || 0,
   };
 }
@@ -147,10 +150,11 @@ export async function bookingsBetween(fromMs, toMs) {
 export async function openSlots(type, settings, fromYmd, toYmd, opts = {}) {
   const now = opts.now ?? Date.now();
   const today = localDate(new Date(now));
-  let lastDay = addDays(today, type.windowDays);
-  if (type.rangeEnd) lastDay = type.rangeEnd; // a fixed period replaces "days ahead"
+  const viaCalendly = Boolean(type.calendlyUrl);
+  let lastDay = addDays(today, viaCalendly ? 120 : type.windowDays); // Calendly applies its own booking window
+  if (type.rangeEnd && !viaCalendly) lastDay = type.rangeEnd; // a fixed period replaces "days ahead"
   if (fromYmd < today) fromYmd = today;
-  if (type.rangeStart && fromYmd < type.rangeStart) fromYmd = type.rangeStart;
+  if (type.rangeStart && !viaCalendly && fromYmd < type.rangeStart) fromYmd = type.rangeStart;
   if (toYmd > lastDay) toYmd = lastDay;
   if (fromYmd > toYmd) return { slots: [] };
 
@@ -161,7 +165,8 @@ export async function openSlots(type, settings, fromYmd, toYmd, opts = {}) {
   const ex = opts.exclude;
   const bookings = (opts.bookings || (await bookingsBetween(rangeStart - pad, rangeEnd + pad)))
     .filter((b) => !ex || b.id !== ex.id);
-  let busy = opts.busy || (await outlookBusy(settings, rangeStart - pad, rangeEnd + pad));
+  // Calendly already accounts for every connected calendar, so Outlook isn't asked separately.
+  let busy = opts.busy || (viaCalendly ? [] : await outlookBusy(settings, rangeStart - pad, rangeEnd + pad));
   if (ex) busy = busy.filter((x) => !(x.start === Date.parse(ex.start) && x.end === Date.parse(ex.end)));
 
   const blocks = [
@@ -170,6 +175,19 @@ export async function openSlots(type, settings, fromYmd, toYmd, opts = {}) {
   ];
   const perDay = {};
   for (const b of bookings) if (b.typeId === type.id) perDay[b.localDate] = (perDay[b.localDate] || 0) + 1;
+
+  if (viaCalendly) {
+    // Calendly's open times, minus anything already booked on this website (in case it hasn't reached a calendar yet).
+    const times = opts.calendlyTimes || (await calendlyTimes(type.calendlyUrl, rangeStart, rangeEnd));
+    const slots = [...new Set(times)].filter((iso) => {
+      const start = Date.parse(iso);
+      if (start < now || start < rangeStart || start >= rangeEnd) return false;
+      const b0 = start - type.bufferBeforeMin * MIN;
+      const b1 = start + (type.durationMin + type.bufferAfterMin) * MIN;
+      return !blocks.some((x) => overlaps(b0, b1, x.start, x.end));
+    }).sort();
+    return { slots, source: 'calendly' };
+  }
 
   const earliest = now + type.minNoticeMin * MIN;
   const slots = [];

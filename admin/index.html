@@ -147,6 +147,7 @@
                 <option value="office">Only my office — I book it for the client from this dashboard</option>
               </select>
             </label>
+            <label class="wide">Follow my Calendly availability <small>(paste this meeting's Calendly link, e.g. https://calendly.com/wedderburnlaw/introduction-call — leave blank to use the hours set here)</small><input name="calendlyUrl" type="url" placeholder="https://calendly.com/…" /></label>
             <label class="ad-check wide"><input type="checkbox" name="requiresApproval" /> Ask me to confirm each booking first <small>(the time is held for the client; they get "request received", then a confirmation once you press Confirm)</small></label>
           </div>
         </fieldset>
@@ -226,6 +227,12 @@
           </div>
           <div class="ad-actions"><button type="button" class="ad-link" id="test-outlook">Test the Outlook connection</button></div>
           <p class="ad-msg" id="outlook-msg" role="status"></p>
+        </fieldset>
+        <fieldset class="ad-card">
+          <legend>Calendly</legend>
+          <p class="ad-sub">Meeting types with a Calendly link use Calendly's open times — your Calendly hours and rules, and every calendar connected to Calendly (both Outlook calendars and Gmail). Bookings made here are still sent from your own email.</p>
+          <div class="ad-actions"><button type="button" class="ad-link" id="test-calendly">Test the Calendly connection</button></div>
+          <div class="ad-msg" id="calendly-msg" role="status"></div>
         </fieldset>
         <fieldset class="ad-card">
           <legend>Days off (all meeting types)</legend>
@@ -308,6 +315,6 @@
   </main>
 
   <div class="ad-toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/admin/admin.js?v=eac24b9d7e"></script>
+  <script type="module" src="/admin/admin.js?v=701505bbb8"></script>
 </body>
 </html>

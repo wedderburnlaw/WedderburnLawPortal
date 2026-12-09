@@ -2,11 +2,13 @@
 // { action: 'seed' }          → create the firm's starting meeting types (only if none exist)
 // { action: 'test-outlook' }  → check the Outlook calendar connection
 // { action: 'test-email', to } → send a test email from MAIL_SENDER
+// { action: 'test-calendly' }  → check the Calendly connection and list its event types with their links
 import { db, FieldValue, logActivity, requireAdmin } from '../_lib/firebase.js';
 import { json, body, clean, isEmail } from '../_lib/http.js';
 import { getSettings, outlookBusy } from '../_lib/scheduling.js';
 import { sendMail } from '../_lib/mail.js';
 import { nyDate, addDays, nyToUtc } from '../_lib/time.js';
+import { calendlyConnected, calendlyEventTypes } from '../_lib/calendly.js';
 
 // Copied from the firm's Calendly event types (December 8, 2026).
 const h = (spec) => Object.fromEntries(Object.entries(spec).map(([d, txt]) => [d, txt.split(',').map((r) => { const [start, end] = r.split('-'); return { start, end }; })]));
@@ -56,13 +58,20 @@ export default async function handler(req, res) {
     const byName = new Map(snap.docs.map((d) => [String(d.data().name || '').trim().toLowerCase(), d]));
     const slugs = new Set(snap.docs.map((d) => d.data().slug));
     let created = 0, updated = 0, order = 0;
+    // If Calendly is connected, link the Introductory Call to its 15-minute Calendly event type.
+    let calendlyIntro = '';
+    if (calendlyConnected()) {
+      try { calendlyIntro = (await calendlyEventTypes()).find((e) => e.active && e.durationMin === 15)?.link || ''; } catch (err) { console.error('calendly lookup failed', err); }
+    }
     for (const t of STARTERS) {
       const data = { ...base, ...t, sortOrder: order++, updatedAt: FieldValue.serverTimestamp(), updatedBy: admin };
+      if (t.slug === 'introduction-call' && calendlyIntro) data.calendlyUrl = calendlyIntro;
       const existing = byName.get(t.name.toLowerCase());
       if (existing) {
         // keep its link and any Zoom link already entered
         const old = existing.data();
         data.slug = old.slug || data.slug;
+        if (old.calendlyUrl) data.calendlyUrl = old.calendlyUrl;
         data.locations = data.locations.map((l) => (l.kind === 'zoom' ? { ...l, url: (old.locations || []).find((x) => x.kind === 'zoom')?.url || '' } : l));
         await existing.ref.set({ ...data, createdAt: old.createdAt || FieldValue.serverTimestamp() });
         updated++;
@@ -86,6 +95,16 @@ export default async function handler(req, res) {
       const from = nyToUtc(nyDate(), '00:00').getTime();
       const busy = await outlookBusy({ ...s, outlookSync: true }, from, nyToUtc(addDays(nyDate(), 7), '00:00').getTime());
       return json(res, 200, { ok: true, message: `Connected to ${s.calendarUser}. Found ${busy.length} busy time${busy.length === 1 ? '' : 's'} in the next 7 days.` });
+    } catch (err) {
+      return json(res, 200, { ok: false, message: String(err.message || err) });
+    }
+  }
+
+  if (b.action === 'test-calendly') {
+    if (!calendlyConnected()) return json(res, 200, { ok: false, message: 'Calendly is not connected yet. Add CALENDLY_TOKEN in Vercel → Settings → Environment Variables, then redeploy.' });
+    try {
+      const types = (await calendlyEventTypes()).filter((e) => e.active);
+      return json(res, 200, { ok: true, message: `Connected to Calendly. ${types.length} active event type${types.length === 1 ? '' : 's'}:`, types });
     } catch (err) {
       return json(res, 200, { ok: false, message: String(err.message || err) });
     }

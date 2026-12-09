@@ -658,6 +658,7 @@ function openType(t) {
   f.elements.maxPerDay.value = v.maxPerDay ?? '';
   f.elements.confirmationNote.value = v.confirmationNote || '';
   f.elements.requiresApproval.checked = Boolean(v.requiresApproval);
+  f.elements.calendlyUrl.value = v.calendlyUrl || '';
 
   $('loc-list').innerHTML = '';
   (v.locations || []).forEach((l) => $('loc-list').append(locRow(l)));
@@ -712,6 +713,7 @@ $('type-form').addEventListener('submit', async (e) => {
     reminders: [...$('reminder-checks').querySelectorAll('input:checked')].map((i) => Number(i.value)),
     confirmationNote: f.elements.confirmationNote.value.trim(),
     requiresApproval: f.elements.requiresApproval.checked,
+    calendlyUrl: f.elements.calendlyUrl.value.trim(),
     updatedAt: serverTimestamp(),
     updatedBy: me,
   };
@@ -813,6 +815,21 @@ $('test-outlook').addEventListener('click', async () => {
     $('outlook-msg').textContent = r.message;
     $('outlook-msg').className = r.ok ? 'ad-msg ok' : 'ad-msg';
   } catch (err) { $('outlook-msg').textContent = err.message; $('outlook-msg').className = 'ad-msg'; }
+});
+$('test-calendly').addEventListener('click', async () => {
+  const box = $('calendly-msg');
+  box.textContent = 'Checking…'; box.className = 'ad-msg ok';
+  try {
+    const r = await api('/api/admin/tools', { action: 'test-calendly' });
+    box.className = r.ok ? 'ad-msg ok' : 'ad-msg';
+    box.textContent = r.message;
+    if (r.types?.length) {
+      const ul = document.createElement('ul');
+      ul.style.cssText = 'margin:8px 0 0 18px;list-style:disc';
+      for (const t of r.types) { const li = document.createElement('li'); li.textContent = `${t.name} (${t.durationMin} min) — ${t.link}`; ul.append(li); }
+      box.append(ul);
+    }
+  } catch (err) { box.textContent = err.message; box.className = 'ad-msg'; }
 });
 $('test-email').addEventListener('click', async () => {
   $('email-msg').textContent = 'Sending…';
