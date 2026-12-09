@@ -5,12 +5,15 @@
 const API = 'https://api.calendly.com';
 const DAY = 24 * 3600 * 1000;
 
-export const calendlyConnected = () => Boolean(process.env.CALENDLY_TOKEN);
+// Accept the name in any letter case (e.g. Calendly_Token).
+const token = () => process.env.CALENDLY_TOKEN
+  || Object.entries(process.env).find(([k]) => k.toUpperCase() === 'CALENDLY_TOKEN')?.[1] || '';
+export const calendlyConnected = () => Boolean(token());
 
 async function call(path, params = {}) {
   const url = new URL(path.startsWith('http') ? path : `${API}${path}`);
   for (const [k, v] of Object.entries(params)) if (v != null) url.searchParams.set(k, v);
-  const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.CALENDLY_TOKEN}`, 'Content-Type': 'application/json' } });
+  const r = await fetch(url, { headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' } });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) {
     const err = new Error(`Calendly ${r.status}: ${data.message || data.title || r.statusText}`);
