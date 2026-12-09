@@ -7,7 +7,7 @@
   <title>Dashboard | Wedderburn Law</title>
   <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
   <link rel="stylesheet" href="/css/styles.css?v=e9307ed05a" />
-  <link rel="stylesheet" href="/admin/admin.css?v=74b569e7c1" />
+  <link rel="stylesheet" href="/admin/admin.css?v=90c1bcf2c4" />
 </head>
 <body>
   <header class="ad-top">
@@ -222,7 +222,8 @@
           <p class="ad-sub">When this is on, anything busy on this Outlook calendar blocks booking, and every new appointment is added to it.</p>
           <div class="ad-form">
             <label class="ad-check wide"><input type="checkbox" name="outlookSync" /> Check Outlook and add appointments to it</label>
-            <label>Calendar mailbox<input name="calendarUser" type="email" placeholder="kimberly@wedderburnlaw.com" /></label>
+            <label>Main calendar <small>(appointments are added here)</small><input name="calendarUser" type="email" placeholder="kimberly@wedderburnlaw.com" /></label>
+            <label class="wide">Also check these calendars <small>(one per line — their busy times also block booking, e.g. info@wedderburnlaw.com)</small><textarea name="extraCalendars" rows="2" placeholder="info@wedderburnlaw.com"></textarea></label>
             <label>Your name as host<input name="hostName" maxlength="120" /></label>
           </div>
           <div class="ad-actions"><button type="button" class="ad-link" id="test-outlook">Test the Outlook connection</button></div>
@@ -315,6 +316,6 @@
   </main>
 
   <div class="ad-toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/admin/admin.js?v=701505bbb8"></script>
+  <script type="module" src="/admin/admin.js?v=27b9c30ae1"></script>
 </body>
 </html>

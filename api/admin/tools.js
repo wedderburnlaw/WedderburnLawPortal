@@ -93,8 +93,14 @@ export default async function handler(req, res) {
     try {
       const s = await getSettings();
       const from = nyToUtc(nyDate(), '00:00').getTime();
-      const busy = await outlookBusy({ ...s, outlookSync: true }, from, nyToUtc(addDays(nyDate(), 7), '00:00').getTime());
-      return json(res, 200, { ok: true, message: `Connected to ${s.calendarUser}. Found ${busy.length} busy time${busy.length === 1 ? '' : 's'} in the next 7 days.` });
+      const report = {};
+      await outlookBusy({ ...s, outlookSync: true }, from, nyToUtc(addDays(nyDate(), 7), '00:00').getTime(), { report });
+      const lines = [s.calendarUser, ...s.extraCalendars].map((who) => {
+        const r = report[who] || { busy: 0 };
+        return r.error ? `${who}: could not read it (${r.error})` : `${who}: connected, ${r.busy} busy time${r.busy === 1 ? '' : 's'} in the next 7 days${who === s.calendarUser ? ' (appointments are added here)' : ''}`;
+      });
+      const bad = lines.some((l) => l.includes('could not read'));
+      return json(res, 200, { ok: !bad, message: lines.join('\n') });
     } catch (err) {
       return json(res, 200, { ok: false, message: String(err.message || err) });
     }

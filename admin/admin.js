@@ -779,6 +779,7 @@ async function loadSettings() {
   const f = $('settings-form');
   f.elements.outlookSync.checked = Boolean(settings.outlookSync);
   f.elements.calendarUser.value = settings.calendarUser || me;
+  f.elements.extraCalendars.value = (settings.extraCalendars || []).join('\n');
   f.elements.hostName.value = settings.hostName || '';
   f.elements.testTo.value = me;
   $('daysoff').innerHTML = '';
@@ -793,7 +794,8 @@ $('settings-form').addEventListener('submit', async (e) => {
   const f = e.target;
   const data = {
     outlookSync: f.elements.outlookSync.checked,
-    calendarUser: f.elements.calendarUser.value.trim().toLowerCase(),
+    calendarUser: f.elements.calendarUser.value.trim().toLowerCase().split(/[\s,;]+/)[0] || '',
+    extraCalendars: [...new Set(`${f.elements.calendarUser.value.trim().toLowerCase().split(/[\s,;]+/).slice(1).join(' ')} ${f.elements.extraCalendars.value}`.toLowerCase().split(/[\s,;]+/).filter((x) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)))],
     hostName: f.elements.hostName.value.trim(),
     timezone: TZ,
     daysOff: [...$('daysoff').querySelectorAll('.ad-range')].map((r) => ({ date: r.querySelector('.dd').value, note: r.querySelector('.dn').value.trim() })).filter((d) => d.date),

@@ -12,6 +12,7 @@ export const DEFAULT_SETTINGS = {
   timezone: TZ,
   outlookSync: false, // off until switched on in Availability & settings
   calendarUser: '',
+  extraCalendars: [], // more mailboxes whose busy times also block booking (appointments still go on calendarUser)
   hostName: 'Kimberly Wedderburn Henderson, Esq.',
   daysOff: [], // [{ date: 'YYYY-MM-DD', note }]
 };
@@ -19,7 +20,12 @@ export const DEFAULT_SETTINGS = {
 export async function getSettings() {
   const snap = await db().collection('settings').doc('scheduling').get();
   const s = { ...DEFAULT_SETTINGS, ...(snap.exists ? snap.data() : {}) };
-  if (!s.calendarUser) s.calendarUser = process.env.CALENDAR_USER || '';
+  // Tolerate several addresses typed into the one-mailbox field: the first is the main calendar, the rest are extra.
+  const split = (v) => String(v || '').split(/[\s,;]+/).map((x) => x.trim().toLowerCase()).filter((x) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+  const main = split(s.calendarUser);
+  s.calendarUser = main[0] || process.env.CALENDAR_USER || '';
+  s.extraCalendars = [...new Set([...main.slice(1), ...(Array.isArray(s.extraCalendars) ? s.extraCalendars : split(s.extraCalendars))].map((x) => String(x).toLowerCase()))]
+    .filter((x) => x && x !== s.calendarUser);
   return s;
 }
 
@@ -105,7 +111,9 @@ export function hoursFor(type, settings, ymd) {
 const overlaps = (a0, a1, b0, b1) => a0 < b1 && b0 < a1;
 
 // Outlook busy times for the firm calendar between two instants: [{start, end}] in ms.
-export async function outlookBusy(settings, fromMs, toMs) {
+// Busy times from the main calendar plus any extra calendars. A problem with an extra calendar is
+// reported (opts.report) but never stops booking; a problem with the main calendar does.
+export async function outlookBusy(settings, fromMs, toMs, opts = {}) {
   if (!settings.outlookSync) return [];
   if (!settings.calendarUser || !graphConfigured()) {
     throw new Error('Outlook calendar is not connected (set the calendar mailbox in Settings and the Microsoft keys in Vercel).');
@@ -116,17 +124,27 @@ export async function outlookBusy(settings, fromMs, toMs) {
   for (let s = fromMs; s < toMs; s += 60 * 24 * 60 * MIN) {
     const e = Math.min(toMs, s + 60 * 24 * 60 * MIN);
     const data = await graph('POST', `/users/${encodeURIComponent(settings.calendarUser)}/calendar/getSchedule`, {
-      schedules: [settings.calendarUser],
+      schedules: [settings.calendarUser, ...(settings.extraCalendars || [])],
       startTime: { dateTime: iso(s), timeZone: 'UTC' },
       endTime: { dateTime: iso(e), timeZone: 'UTC' },
       availabilityViewInterval: 15,
     });
-    const sched = data?.value?.[0];
-    if (sched?.error) throw new Error(`Outlook: ${sched.error.message || 'calendar not readable'}`);
-    for (const it of sched?.scheduleItems || []) {
-      if (!['busy', 'oof', 'tentative'].includes(it.status)) continue;
-      const toMs2 = (x) => Date.parse(x.dateTime.endsWith('Z') ? x.dateTime : `${x.dateTime}Z`);
-      out.push({ start: toMs2(it.start), end: toMs2(it.end) });
+    for (const [i, sched] of (data?.value || []).entries()) {
+      const who = sched.scheduleId || (i ? settings.extraCalendars[i - 1] : settings.calendarUser);
+      if (sched?.error) {
+        if (i === 0) throw new Error(`Outlook: ${sched.error.message || 'calendar not readable'}`);
+        console.warn('extra calendar not readable', who, sched.error.message);
+        if (opts.report) opts.report[who] = { error: sched.error.message || 'not readable' };
+        continue;
+      }
+      let n = 0;
+      for (const it of sched?.scheduleItems || []) {
+        if (!['busy', 'oof', 'tentative'].includes(it.status)) continue;
+        const toMs2 = (x) => Date.parse(x.dateTime.endsWith('Z') ? x.dateTime : `${x.dateTime}Z`);
+        out.push({ start: toMs2(it.start), end: toMs2(it.end) });
+        n++;
+      }
+      if (opts.report) opts.report[who] = { busy: (opts.report[who]?.busy || 0) + n };
     }
   }
   return out;

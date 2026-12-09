@@ -229,3 +229,4 @@ body { background: var(--cream); font-size: 17px; }
 .ad-help code { background: #f0eaf9; padding: 1px 5px; }
 .ad-preview { background: #fff; border: 1px solid var(--border); padding: 24px 28px; max-height: 70vh; overflow: auto; }
 .ad-propose small { color: var(--text-muted); font-size: 15px; }
+#outlook-msg { white-space: pre-line; }
