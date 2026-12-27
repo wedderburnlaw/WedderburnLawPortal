@@ -54,6 +54,10 @@
   ],
   "rewrites": [
     {
+      "source": "/timeline",
+      "destination": "/timeline.html"
+    },
+    {
       "source": "/blog",
       "destination": "/api/blog"
     },

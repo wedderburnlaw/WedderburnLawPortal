@@ -6,7 +6,7 @@
 import { db } from './_lib/firebase.js';
 import { toHtml, toPlain } from './_lib/markdown.js';
 import { SEED_POSTS } from './_lib/seed-posts.js';
-import { TOP, BOTTOM, CTA } from './_lib/site-shell.js';
+import { TOP, BOTTOM, CTA, TIMELINE_CSS, TIMELINE_JS } from './_lib/site-shell.js';
 
 const SITE = 'https://wedderburnlaw.com';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -77,11 +77,18 @@ function listPage(res, posts) {
   });
 }
 
+// A line containing only [[timeline]] in a post shows the interactive lifetime timeline there.
+const TIMELINE_TAG = /<p>\s*\[\[timeline\]\]\s*<\/p>/gi;
+
 function postPage(res, p, others) {
   const desc = p.seoDescription || p.excerpt || toPlain(p.body, 160);
   const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, datePublished: p.date, description: desc,
     author: { '@type': 'Person', name: p.author || 'Kimberly Wedderburn Henderson, Esq.' },
     publisher: { '@type': 'LegalService', name: 'Wedderburn Law LLC', url: SITE }, mainEntityOfPage: `${SITE}/blog/${p.slug}` };
+  let bodyHtml = toHtml(p.body);
+  TIMELINE_TAG.lastIndex = 0;
+  const hasTimeline = TIMELINE_TAG.test(bodyHtml);
+  if (hasTimeline) bodyHtml = bodyHtml.replace(TIMELINE_TAG, '<div data-wl-timeline></div>');
   const more = others.slice(0, 3).map((o) => `<li><a class="text-link" href="/blog/${esc(o.slug)}">${esc(o.title)}</a></li>`).join('');
   const main = `
   <section class="page-head" aria-label="Post">
@@ -93,13 +100,13 @@ function postPage(res, p, others) {
   </section>
   <section class="section section-white">
     <article class="wrap article">
-      ${toHtml(p.body)}
+      ${bodyHtml}
       ${more ? `<aside class="more-posts"><h2>More from the blog</h2><ul>${more}</ul></aside>` : ''}
     </article>
   </section>`;
   page(res, 200, {
     title: `${p.title} | Wedderburn Law`, desc, path: `/blog/${p.slug}`, ogType: 'article', main,
-    extraHead: `  <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n`,
+    extraHead: `  <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n${hasTimeline ? TIMELINE_CSS + TIMELINE_JS : ''}`,
   });
 }
 

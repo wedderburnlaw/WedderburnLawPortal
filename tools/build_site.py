@@ -559,11 +559,15 @@ _top = _top.replace('<meta property="og:type" content="website" />', '<meta prop
 _bottom = '\n  </main>\n' + FOOTER + '\n  <script src="/js/main.js"></script>\n</body>\n</html>\n'
 _cta = cta_band("Ready to build your <em>family's legacy?</em>",
                 "Schedule a consultation with Kimberly and take the first step toward clarity, protection, and a plan built around your family's unique story. Video conferencing available to clients across New York and New Jersey.")
+_tl_css = versioned('\n  <link rel="stylesheet" href="/css/timeline.css" />\n')
+_tl_js = versioned('\n  <script src="/js/timeline.js" defer></script>\n')
 (ROOT / 'api/_lib/site-shell.js').write_text(
     '// Written by tools/build_site.py — do not edit by hand.\n'
     f'export const TOP = {_json.dumps(versioned(_top))};\n'
     f'export const BOTTOM = {_json.dumps(versioned(_bottom))};\n'
-    f'export const CTA = {_json.dumps(_cta)};\n', encoding='utf-8')
+    f'export const CTA = {_json.dumps(_cta)};\n'
+    f'export const TIMELINE_CSS = {_json.dumps(_tl_css)};\n'
+    f'export const TIMELINE_JS = {_json.dumps(_tl_js)};\n', encoding='utf-8')
 print('wrote api/_lib/site-shell.js')
 (ROOT / 'blog.html').unlink(missing_ok=True)
 
@@ -688,6 +692,18 @@ client = '''
 page('client.html', head('Client Login | Wedderburn Law', 'Sign in to see, reschedule or cancel your appointments with Wedderburn Law.', 'client.html',
      extra_css='\n  <link rel="stylesheet" href="/css/book.css" />', robots='\n  <meta name="robots" content="noindex" />'),
      'client.html', client, scripts=('js/main.js', 'js/client.js'))
+
+# ════════════════════════════════════════════════════════════════════
+# LIFETIME TIMELINE — interactive (js/timeline.js fills the div).
+# Also shown inside any blog post whose text contains [[timeline]] (see api/blog.js).
+# ════════════════════════════════════════════════════════════════════
+timeline = '''
+  <div data-wl-timeline></div>
+'''
+page('timeline.html', head('Lifetime Planning Timeline | Wedderburn Law',
+     'Every family. Every generation. Every individual. From the Kids Protection Plan to Elder Care and Legacy, find the plan for every stage of life with Wedderburn Law in New Jersey and New York.',
+     'timeline', extra_css='\n  <link rel="stylesheet" href="/css/timeline.css" />'),
+     '', timeline, scripts=('js/main.js', 'js/timeline.js'))
 
 # The dashboard page is hand-written; just refresh its file fingerprints.
 _adm = ROOT / 'admin/index.html'
